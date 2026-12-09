@@ -2,7 +2,7 @@
 name: google-ads-audit
 description: "Datengetriebener Google-Ads-Audit für einen Kunden-Account, kalibriert auf den DACH-Markt (DE/AT/CH). Nutze diesen Skill, wenn der Nutzer einen „Google-Ads-Audit”, eine „Ads-Analyse” oder einen „Ads-Check” will oder Performance-/Spend-Probleme diagnostizieren möchte. Auch bei: „warum performen meine Ads schlecht”, „wo verbrenne ich Budget”, „Wasted Spend / verschwendete Suchbegriffe”, „CPA/ROAS zu schlecht”, „Conversions eingebrochen”, „Impression Share verloren”, „Negatives/Suchbegriffe aufräumen” oder vage „mein Google Ads läuft nicht”. Microsoft Ads prüft er mit, falls verbunden. Zieht echte Daten aus dem Konto über den Marketing-Ops-MCP (+ GA4-Cross-Check fürs Conversion-Tracking) und kann behebbare Probleme — Negatives setzen, Keywords/Anzeigen pausieren, Budget und Gebote anpassen — nach Bestätigung direkt umsetzen. Für Reporting nutze `wochenreport`; für organisches Ranking `seo-audit`; für KI-Sichtbarkeit `geo-audit`; für tiefe Tracking-Diagnose `tracking-check`; für neue Anzeigentexte `ad-creative`."
 metadata:
-  version: 0.5.0
+  version: 0.6.0
 ---
 
 # Google-Ads-Audit
@@ -81,7 +81,7 @@ Logik: „die Zahl ist nicht vertrauenswürdig” und „Geld leckt sichtbar” 
 - `ads_impression_share` → **Lost IS (Budget) vs. Lost IS (Rank)** ist die Schlüssel-Diagnose: viel Lost IS (Budget) → Budget/Effizienz; viel Lost IS (Rank) → QS/Gebot, **nicht** Budget. Search (Abs) Top IS → Positionsqualität. Diagnose-Matrix in `references/google-ads-benchmarks.md`.
 - **Auf Keyword-Ebene weiterbohren**, statt beim Kampagnen-Mittel stehenzubleiben: `level="ad_group"` bzw. `level="keyword"` (dazu `campaign_id`/`ad_group_id` oder `keyword` als Teilstring) zeigt Top-IS und Abs-Top-IS je Keyword. Genau dort entscheidet sich die Gebotsfrage: schwacher Abs-Top-IS bei gutem Gesamt-IS heißt „schaltet, aber zu weit unten” — Gebot per `ads_update_keyword_bid` auf die mitgelieferte `criterion_id`. Zwei Grenzen: **Budget-Verlust gibt es nur auf Kampagnenebene** (Google lehnt die Kennzahl darunter ab), und die Anteile sind **nicht aggregierbar** — Keyword-Werte nicht zu einem Kampagnenwert mitteln, dafür `level="campaign"` abfragen.
 - `ads_list_experiments` → läuft ein Experiment auf der Kampagne? Traffic-Split verzerrt KPI-Vergleiche — Basis- und Test-Arm getrennt beurteilen, nicht als eine Kampagne. (`ads_change_history` reicht nur ~29 Tage zurück — länger laufende Experimente sieht nur dieses Tool.)
-- Bei hohem Lost IS (Rank) / CPC-Druck: `dfs_serp_google_ads` für die wichtigsten Ziel-Keywords → wer bietet mit, Anzeigen-Dichte als Wettbewerbs-Kontext; optional `dfs_google_ads_advertisers` (Google-Ads-Transparency-Center-Daten) als ergänzende Advertiser-Liste je Keyword (`location`/`language` wie in Schritt 0 kalibriert).
+- Bei hohem Lost IS (Rank) / CPC-Druck: `dfs_serp_google_ads` für die wichtigsten Ziel-Keywords → wer bietet mit, Anzeigen-Dichte als Wettbewerbs-Kontext; optional `dfs_google_ads_advertisers` (Google-Ads-Transparency-Center-Daten) als ergänzende Advertiser-Liste je Keyword (`location`/`language` wie in Schritt 0 kalibriert). Für die bekannten Wettbewerber (aus Projekt-Kontext/Kunden-Briefing oder der SERP) die Google-Werbebibliothek: `google_adlib_find_advertiser` → `advertiser_id`, dann `google_adlib_competitor_summary` (bis 10 nebeneinander: aktive Anzeigen, neu gestartet in 30/90 Tagen, Formatmix, längste Läufer) bzw. `google_adlib_advertiser_ads` für einen einzelnen. Nur AT/DE (keine Schweiz), keine Anzeigentexte, Ausgaben, Klicks oder Keywords, Impressionen nur als Spanne — Kontext für den Wettbewerbsdruck, kein Beleg für deren Performance.
 > tCPA zu niedrig gesetzt erstickt das Volumen (hoher Lost IS Rank, „durch Gebotsstrategie begrenzt”) — sieht aus wie ein Rank-Problem, ist aber ein Ziel-Wert-Problem.
 
 ### 6 — Anzeigen, Assets & Segmente
@@ -162,7 +162,7 @@ Steht `microsoft_ads` in den `sources` (oder in `workspace_briefing` → `quelle
 - Rechtliches (beratend): `ads_list_customer_match_lists` (Processor-Rolle, s. `references/dach-ads.md`)
 - Empfehlungen: `ads_list_recommendations`
 - Umsetzen: `ads_add_negative_keyword`, `ads_bulk_add_negative_keywords`, `ads_manage_shared_negative_list`, `ads_update_keyword_status`, `ads_bulk_update_keyword_status`, `ads_update_ad_status`, `ads_update_campaign_budget`, `ads_set_device_bid_modifier`, `ads_update_geo_targeting`
-- Wettbewerb (DACH-Beifang): `dfs_serp_google_ads`, optional `dfs_google_ads_advertisers` (Transparency-Center-Advertiser-Liste)
+- Wettbewerb (DACH-Beifang): `dfs_serp_google_ads`, optional `dfs_google_ads_advertisers` (Transparency-Center-Advertiser-Liste); Wettbewerber-Anzeigen (nur AT/DE): `google_adlib_find_advertiser`, `google_adlib_competitor_summary`, `google_adlib_advertiser_ads`
 
 ## Verwandte Skills
 `projekt-kontext` (Foundation, zuerst lesen) · `seo-audit` (organisch / Landingpage-Tiefe) · `geo-audit` (KI-Sichtbarkeit) · `wochenreport` (Reporting) · `tracking-check` (tiefe Tracking-Diagnose) · `ad-creative` (Anzeigentexte erstellen/ersetzen nach dem Audit)
