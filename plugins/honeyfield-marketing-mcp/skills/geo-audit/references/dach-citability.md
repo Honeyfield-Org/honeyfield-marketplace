@@ -71,7 +71,7 @@ Zwei Wege zur datengetriebenen Drittplattform-Zielliste, kombinierbar:
 
 ## AI-Referrer-Domainliste (Phase 6 — GA4)
 
-`ga4_traffic_sources` (`days=90`) ziehen → **nach `sessionSource` aggregieren** (GA4 splittet eine Quelle über mehrere `sessionMedium`-Zeilen, z.B. `(not set)` UND `referral` — ein Medium-Filter verliert >50 %) und gegen diese Liste matchen:
+`ga4_traffic_sources` (`days=90`) ziehen → **nach `sessionSource` aggregieren** (GA4 splittet eine Quelle über mehrere `sessionMedium`-Zeilen, z.B. `(not set)` bzw. leer UND `referral` — ein Medium-Filter verliert >50 %) und gegen diese Liste matchen:
 - `chatgpt.com`, `chat.openai.com`
 - `perplexity.ai`
 - `gemini.google.com`, `bard.google.com`
@@ -79,7 +79,7 @@ Zwei Wege zur datengetriebenen Drittplattform-Zielliste, kombinierbar:
 - `claude.ai`
 - `you.com`, `poe.com`
 
-Tool-/Intern-Referrer aus dem Gesamt-Nenner rausrechnen: `tagassistant.google.com`, `ads.google.com`, `*.lightning.force.com`, `*.officeapps.live.com`, `(not set)`, `(data not available)`.
+Tool-/Intern-Referrer aus dem Gesamt-Nenner rausrechnen: `tagassistant.google.com`, `ads.google.com`, `*.lightning.force.com`, `*.officeapps.live.com`, `(not set)` bzw. leerer Wert (GA4 liefert fehlende Werte ab Anfang 2027 als leeren String statt `(not set)`, beide Schreibweisen rausrechnen), `(data not available)`.
 
 **Conversions der AI-Referrer (Business-Nachweis):** `ga4_report(metrics=["sessions","keyEvents","engagementRate"], dimensions=["sessionSource"], days=90, limit=500)` → Zeilen gegen dieselbe Liste matchen und Key-Event-Rate/Engagement der AI-Quellen mit dem Site-Schnitt vergleichen. Optional vorfiltern mit `dimension_filter={'field':'sessionSource','value':'.*(chatgpt|perplexity|gemini|copilot|claude).*','match_type':'FULL_REGEXP'}` (FULL_REGEXP muss den ganzen Wert treffen). Google empfiehlt, Conversions und Verweildauer aus AI-Features in Analytics zu messen (https://developers.google.com/search/docs/appearance/ai-features). Bei kleinen Fallzahlen keine Raten-Vergleiche behaupten.
 

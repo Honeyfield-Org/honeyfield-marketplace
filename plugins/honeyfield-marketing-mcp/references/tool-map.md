@@ -202,7 +202,7 @@ Ablauf PMax: Text-/Bild-/Video-Assets anlegen → `ads_create_asset_group` (Defa
 
 | Tool | Was | Quelle | R/W |
 |---|---|---|---|
-| `ga4_report` | GA4 Custom Report (frei wählbare Metrics + Dimensions) | ga4 | R |
+| `ga4_report` | GA4 Custom Report (frei wählbare Metrics + Dimensions). `dimension_filter` `{'field','value','match_type'?,'not'?}`; fehlende Werte: GA4 liefert bis Ende 2026 `(not set)`, ab 2027 einen leeren String. `match_type: EMPTY` (oder `value: '(not set)'`) trifft beide Schreibweisen, `'not': true` schließt sie aus | ga4 | R |
 | `ga4_realtime_users` | Aktive User in den letzten 30 Minuten | ga4 | R |
 | `ga4_top_pages` | Meistbesuchte Seiten (pageviews, sessions, engagementRate) | ga4 | R |
 | `ga4_traffic_sources` | Traffic-Quellen (sessions, newUsers, engagedSessions) | ga4 | R |
