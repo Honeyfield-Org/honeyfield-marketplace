@@ -2,7 +2,7 @@
 name: marketing-plan
 description: "Erstellt aus Projekt-Kontext + Live-MCP-Daten einen priorisierten, kundenfähigen Marketing-Plan oder ein Kampagnen-Konzept — vorwärtsgerichtet, jede Empfehlung einer AARRR-Stage zugeordnet, Current-State aus echten Daten (Search Console, GA4, Ads, GBP) statt Selbstauskunft, DACH-KMU-Budget-Logik, 90-Tage-Roadmap. Nutze diesen Skill bei: „Marketing-Plan erstellen”, „Gesamtkonzept”, „Kampagne planen”, „Kampagnen-Konzept”, „Marketing-Strategie”, „was machen wir als nächstes”, „wo investieren wir Budget”, „Quartals-/Jahresplanung”. Read-only Planungs-Hub: verweist zur Umsetzung auf die Topic-Skills, ändert nichts am Konto. Rückblickendes Reporting → `wochenreport`; Kanal-Tiefendiagnose → `google-ads-audit` / `social-ads-audit` / `seo-audit` / `geo-audit` / `tracking-check`; Anzeigentexte → `ad-creative`; Content-Themen → `content-strategie`. Kalibriert auf DACH (DE/AT/CH)."
 metadata:
-  version: 0.2.0
+  version: 0.3.0
 ---
 
 # Marketing-Plan
@@ -22,7 +22,7 @@ Zwei Eigenschaften definieren diesen Skill — analog zu `wochenreport`, dem rü
 
 **Projekt-Kontext zuerst.** Liegt für dieses Projekt ein Projekt-Kontext vor — als **Projektwissen** in diesem Claude-Projekt oder als `projekt-kontext.md` im Arbeitsverzeichnis —, nutze ihn, bevor du fragst, und frage nur nach, was dort fehlt oder für diese Aufgabe spezifisch ist. Beachte gesetzte `compliance`-Flags als harte Leitplanke. Fehlt der Kontext, biete an, ihn per `projekt-kontext` anzulegen, oder frage knapp: welches Geschäftsziel, welche Ziel-KPIs, welcher Kunde/Workspace. Für die Planung zählen vor allem `geschaeftsziel`, `ziel_kpi`, `maerkte`, `compliance` und `brand_begriffe`; ein hinterlegtes ICP (Zielkundenprofil) schärft die Priorisierung. Fehlt das ICP, erfinde keins — führe es als offene Entscheidung (Plan-Sektion 9).
 
-**Workspace + Datenquellen klären.** Rufe `list_workspaces` auf und prüfe die `sources` des Ziel-Workspace. **Die Rubric ist adaptiv (wie `wochenreport`):** Nur verbundene Quellen speisen einen Score. Fehlt eine Quelle (z.B. kein `meta_ads`), ist die betroffene Dimension eine **benannte Lücke**, kein Null-Score — rate keine Zahlen zusammen.
+**Workspace + Datenquellen klären.** Rufe `workspace_list entity=workspaces` auf und prüfe die `sources` des Ziel-Workspace. **Die Rubric ist adaptiv (wie `wochenreport`):** Nur verbundene Quellen speisen einen Score. Fehlt eine Quelle (z.B. kein `meta_ads`), ist die betroffene Dimension eine **benannte Lücke**, kein Null-Score — rate keine Zahlen zusammen.
 - `google_ads` → Paid-Search · `meta_ads`/`linkedin_ads` → Social-Ads · `search_console` → organische Sichtbarkeit · `ga4` → Web/Messbarkeit · `business_profile` → Local · `dataforseo` → Rankings, Content-Gap, AI-Sichtbarkeit (pay-as-you-go) · `clarity` → UX-Signale.
 
 **Modus-Weiche.**
@@ -92,17 +92,17 @@ Baue den Plan **Sektion für Sektion** und hole nach jeder Plan-Sektion (Current
 
 ## Tools nach Phase (nur Read-Tools)
 
-- **Vorbereitung:** `list_workspaces`.
+- **Vorbereitung:** `workspace_list entity=workspaces`.
 - **Rubric (Phase 1), je nach verbundener Quelle:**
-  - Conversion-Tracking (Gate): `ads_conversion_performance`, `ga4_conversions`, `ga4_list_key_events`
-  - Organische Sichtbarkeit: `sc_performance`, `dfs_keyword_rankings`
-  - Paid-Search: `ads_campaign_performance`, `ads_impression_share`
-  - Social-Ads: `meta_campaign_performance`, `linkedin_campaign_performance`
-  - Content-Fundament: `sc_top_pages`, `dfs_keyword_ideas_for_domain`
-  - Local: `gbp_performance`, `gbp_local_seo_audit`
-  - AI-Sichtbarkeit: `dfs_llm_mentions_metrics` (pay-as-you-go; Fallback GA4-Referrer über `ga4_traffic_sources` → beratend)
-  - Website/UX: `dfs_lighthouse_live`, `clarity_get_insights`
-  - Messbarkeit: `ga4_list_key_events`, `ga4_traffic_sources`
+  - Conversion-Tracking (Gate): `ads_report type=conversion`, `ga4_report type=conversions`, `ga4_list entity=key_events`
+  - Organische Sichtbarkeit: `sc_report type=performance`, `dfs_domain type=keyword_rankings`
+  - Paid-Search: `ads_report type=campaign`, `ads_report type=impression_share`
+  - Social-Ads: `meta_report type=campaign`, `linkedin_report type=campaign`
+  - Content-Fundament: `sc_report type=top_pages`, `dfs_keywords type=ideas_for_domain`
+  - Local: `gbp_report type=performance`, `gbp_report type=local_seo_audit`
+  - AI-Sichtbarkeit: `dfs_llm_visibility type=mentions_metrics` (pay-as-you-go; Fallback GA4-Referrer über `ga4_report type=traffic_sources` → beratend)
+  - Website/UX: `dfs_onpage type=lighthouse`, `insights type=clarity`
+  - Messbarkeit: `ga4_list entity=key_events`, `ga4_report type=traffic_sources`
 - **Phase 2/3** nutzen keine eigenen Tools — sie leiten aus den Rubric-Daten + `projekt-kontext` ab.
 
 ## Verwandte Skills

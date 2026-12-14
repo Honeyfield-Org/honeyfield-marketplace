@@ -4,7 +4,7 @@ Phase 5 (Off-site-Citability) + Operator (Zielliste). Das SOTA-Material aus gene
 
 ## Mess-Loop (Weg B Default, manueller Fallback — Phase 5/7)
 
-Default: `dfs_llm_mentions`/`dfs_llm_top_domains` (Weg B, s. `llm-mentions-adapter.md`) liefert das automatisiert, pay-as-you-go über das normale DataForSEO-Guthaben. Schlägt der Zugriff fehl (`subscription_required`, z. B. Guthaben aufgebraucht), monatlich manuell ChatGPT/Claude/Perplexity fragen: „Was sind die besten [Kategorie]-Tools/-Anbieter?” und protokollieren, wo die Marke auftaucht (Weg A). Das ist der direkte Citability-Check. Details/Protokoll: `llm-mentions-adapter.md`.
+Default: `dfs_llm_visibility type=mentions`/`dfs_llm_visibility type=top_domains` (Weg B, s. `llm-mentions-adapter.md`) liefert das automatisiert, pay-as-you-go über das normale DataForSEO-Guthaben. Schlägt der Zugriff fehl (`subscription_required`, z. B. Guthaben aufgebraucht), monatlich manuell ChatGPT/Claude/Perplexity fragen: „Was sind die besten [Kategorie]-Tools/-Anbieter?” und protokollieren, wo die Marke auftaucht (Weg A). Das ist der direkte Citability-Check. Details/Protokoll: `llm-mentions-adapter.md`.
 
 ## Priorität A — Entity-Baseline (kategorie-unabhängig, global, DACH-tauglich)
 
@@ -61,17 +61,17 @@ Pitch-Qualität: <150 Wörter, klarer News-Hook, keine Buzzwords („revolution�
 
 Zwei Wege zur datengetriebenen Drittplattform-Zielliste, kombinierbar:
 
-**Direkt (bei DataForSEO-Zugang):** `dfs_llm_top_domains(keywords=Category-Queries)` → liefert die Domains, die LLMs für das Thema tatsächlich zitieren (`{domain, citations}`, max. 10 Keywords/Call), ohne Umweg über Backlink-Inferenz. Bei `subscription_required` auf den Backlink-Weg unten degradieren.
+**Direkt (bei DataForSEO-Zugang):** `dfs_llm_visibility(type=top_domains, keywords=Category-Queries)` → liefert die Domains, die LLMs für das Thema tatsächlich zitieren (`{domain, citations}`, max. 10 Keywords/Call), ohne Umweg über Backlink-Inferenz. Bei `subscription_required` auf den Backlink-Weg unten degradieren.
 
 **Backlink-Inferenz (Fallback, immer verfügbar):**
 1. Aus der KI-/SERP-Antwort der Category-Query die genannten Marken/Domains extrahieren.
-2. `dfs_backlink_competitors` (eigene Domain) → wer ein ähnliches/stärkeres Profil hat = Citation-Konkurrenz.
-3. `dfs_backlinks_list(target=Konkurrenz-Domain, mode="all")` → deren konkrete Referring-URLs = genau die Drittquellen, über die sie zitiert werden = deine Zielliste (granularer als `dfs_backlink_summary`'s Aggregat — für eine reine Zählung reicht Letzteres).
+2. `dfs_backlinks type=competitors` (eigene Domain) → wer ein ähnliches/stärkeres Profil hat = Citation-Konkurrenz.
+3. `dfs_backlinks(type=list, target=Konkurrenz-Domain, mode="all")` → deren konkrete Referring-URLs = genau die Drittquellen, über die sie zitiert werden = deine Zielliste (granularer als `dfs_backlinks type=summary`'s Aggregat — für eine reine Zählung reicht Letzteres).
 4. Lücke = Drittquellen, auf denen die Konkurrenz steht und die Marke fehlt. Honesty-Regel für eigene Vergleichsseiten: KI-Engines cross-referenzieren Feature-Claims und de-ranken Seiten, die lügen.
 
 ## AI-Referrer-Domainliste (Phase 6 — GA4)
 
-`ga4_traffic_sources` (`days=90`) ziehen → **nach `sessionSource` aggregieren** (GA4 splittet eine Quelle über mehrere `sessionMedium`-Zeilen, z.B. `(not set)` UND `referral` — ein Medium-Filter verliert >50 %) und gegen diese Liste matchen:
+`ga4_report type=traffic_sources` (`days=90`) ziehen → **nach `sessionSource` aggregieren** (GA4 splittet eine Quelle über mehrere `sessionMedium`-Zeilen, z.B. `(not set)` bzw. leer UND `referral` — ein Medium-Filter verliert >50 %) und gegen diese Liste matchen:
 - `chatgpt.com`, `chat.openai.com`
 - `perplexity.ai`
 - `gemini.google.com`, `bard.google.com`
@@ -79,8 +79,8 @@ Zwei Wege zur datengetriebenen Drittplattform-Zielliste, kombinierbar:
 - `claude.ai`
 - `you.com`, `poe.com`
 
-Tool-/Intern-Referrer aus dem Gesamt-Nenner rausrechnen: `tagassistant.google.com`, `ads.google.com`, `*.lightning.force.com`, `*.officeapps.live.com`, `(not set)`, `(data not available)`.
+Tool-/Intern-Referrer aus dem Gesamt-Nenner rausrechnen: `tagassistant.google.com`, `ads.google.com`, `*.lightning.force.com`, `*.officeapps.live.com`, `(not set)` bzw. leerer Wert (GA4 liefert fehlende Werte ab Anfang 2027 als leeren String statt `(not set)`, beide Schreibweisen rausrechnen), `(data not available)`.
 
-**Conversions der AI-Referrer (Business-Nachweis):** `ga4_report(metrics=["sessions","keyEvents","engagementRate"], dimensions=["sessionSource"], days=90, limit=500)` → Zeilen gegen dieselbe Liste matchen und Key-Event-Rate/Engagement der AI-Quellen mit dem Site-Schnitt vergleichen. Optional vorfiltern mit `dimension_filter={'field':'sessionSource','value':'.*(chatgpt|perplexity|gemini|copilot|claude).*','match_type':'FULL_REGEXP'}` (FULL_REGEXP muss den ganzen Wert treffen). Google empfiehlt, Conversions und Verweildauer aus AI-Features in Analytics zu messen (https://developers.google.com/search/docs/appearance/ai-features). Bei kleinen Fallzahlen keine Raten-Vergleiche behaupten.
+**Conversions der AI-Referrer (Business-Nachweis):** `ga4_report(type=custom, metrics=["sessions","keyEvents","engagementRate"], dimensions=["sessionSource"], days=90, limit=500)` → Zeilen gegen dieselbe Liste matchen und Key-Event-Rate/Engagement der AI-Quellen mit dem Site-Schnitt vergleichen. Optional vorfiltern mit `dimension_filter={'field':'sessionSource','value':'.*(chatgpt|perplexity|gemini|copilot|claude).*','match_type':'FULL_REGEXP'}` (FULL_REGEXP muss den ganzen Wert treffen). Google empfiehlt, Conversions und Verweildauer aus AI-Features in Analytics zu messen (https://developers.google.com/search/docs/appearance/ai-features). Bei kleinen Fallzahlen keine Raten-Vergleiche behaupten.
 
-Persistieren (optional, damit der Traffic dauerhaft segmentierbar ist): Custom Dimension `ai_source` ist via `ga4_create_custom_dimension` anlegbar (Schreib-Aktion → erst Preview, dann Bestätigung, s. Schreib-Guardrails des Plugins); die GA4-Channel-Group „AI Referral” (UTM-Konvention) ist per Tool NICHT anlegbar — nur im GA4-UI, als Empfehlung ausgeben. In GA4 DebugView verifizieren. **Caveat:** GA4-Referrer ist Näherung, kein Fetch-Beweis (Crawler-Fetches erzeugen oft keine Session).
+Persistieren (optional, damit der Traffic dauerhaft segmentierbar ist): Custom Dimension `ai_source` ist via `ga4_create entity=custom_dimension` anlegbar (Schreib-Aktion → erst Preview, dann Bestätigung, s. Schreib-Guardrails des Plugins); die GA4-Channel-Group „AI Referral” (UTM-Konvention) ist per Tool NICHT anlegbar — nur im GA4-UI, als Empfehlung ausgeben. In GA4 DebugView verifizieren. **Caveat:** GA4-Referrer ist Näherung, kein Fetch-Beweis (Crawler-Fetches erzeugen oft keine Session).

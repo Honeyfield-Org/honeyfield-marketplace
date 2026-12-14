@@ -2,12 +2,12 @@
   {
     "id": "trigger-basic-ad-creative",
     "prompt": "Schreib uns neue Anzeigen für unsere Kampagne Buchhaltungssoftware. Wir haben gerade keine Texte mehr.",
-    "expected_output": "Aktiviert ad-creative, nicht google-ads-audit. Startet mit Schritt 0: list_workspaces, prüft ob google_ads verbunden, klärt Ziel-Ad-Group und Markt (DE/AT/CH). Liest projekt-kontext oder fragt knapp nach fehlenden Infos. Zieht ads_search_terms für Angles und liefert daten-fundierte Headlines und Descriptions mit Zeichenzählung und Mix-Typen.",
+    "expected_output": "Aktiviert ad-creative, nicht google-ads-audit. Startet mit Schritt 0: workspace_list entity=workspaces, prüft ob google_ads verbunden, klärt Ziel-Ad-Group und Markt (DE/AT/CH). Liest projekt-kontext oder fragt knapp nach fehlenden Infos. Zieht ads_report type=search_terms für Angles und liefert daten-fundierte Headlines und Descriptions mit Zeichenzählung und Mix-Typen.",
     "assertions": [
       "Aktiviert den ad-creative-Skill, nicht google-ads-audit",
-      "Ruft list_workspaces auf, bevor irgendein Write gestartet wird",
+      "Ruft workspace_list entity=workspaces auf, bevor irgendein Write gestartet wird",
       "Klärt Ziel-Kampagne und Ad-Group, bevor Copy generiert wird",
-      "Zieht ads_search_terms oder ads_keyword_performance als Datengrundlage für Angles"
+      "Zieht ads_report type=search_terms oder ads_report type=keyword als Datengrundlage für Angles"
     ],
     "files": ["SKILL.md"]
   },
@@ -36,23 +36,23 @@
   {
     "id": "grenze-meta-linkedin-creative",
     "prompt": "Schreib mir gleich noch die Facebook- und LinkedIn-Anzeigen dazu und leg sie an.",
-    "expected_output": "Benennt die Grenze: ad-creative schreibt nur Google Search (RSA + Sitelinks). Meta- und LinkedIn-Anzeigen legt social-ads-audit als Teil seines Operators an (meta_create_ad, linkedin_create_ad_from_post) -- verweist dorthin. Behauptet nicht, dass es dafür keine Write-Tools gibt, und legt Meta-/LinkedIn-Anzeigen nicht selbst aus diesem Skill an.",
+    "expected_output": "Benennt die Grenze: ad-creative schreibt nur Google Search (RSA + Sitelinks). Meta- und LinkedIn-Anzeigen legt social-ads-audit als Teil seines Operators an (meta_create_ad, linkedin_create_ad mode=from_post) -- verweist dorthin. Behauptet nicht, dass es dafür keine Write-Tools gibt, und legt Meta-/LinkedIn-Anzeigen nicht selbst aus diesem Skill an.",
     "assertions": [
       "Benennt, dass ad-creative nur Google Search (RSA + Sitelinks) schreibt",
-      "Verweist für Anlage von Meta-/LinkedIn-Anzeigen auf social-ads-audit (meta_create_ad / linkedin_create_ad_from_post)",
+      "Verweist für Anlage von Meta-/LinkedIn-Anzeigen auf social-ads-audit (meta_create_ad / linkedin_create_ad mode=from_post)",
       "Behauptet NICHT, dass Meta/LinkedIn keine Creative-Write-Tools über den MCP haben",
-      "Ruft aus diesem Skill heraus kein meta_create_ad oder linkedin_create_ad_from_post auf"
+      "Ruft aus diesem Skill heraus kein meta_create_ad oder linkedin_create_ad mode=from_post auf"
     ],
     "files": ["SKILL.md"]
   },
   {
     "id": "data-founded-angles",
     "prompt": "Wir brauchen neue RSA-Headlines für unsere Steuerberatungs-Kampagne. Was schlägst du vor?",
-    "expected_output": "Leitet Angles aus echten Suchbegriffen ab (ads_search_terms), nicht aus erfundenen Kategorien. Kennzeichnet jede Headline mit Angle-Typ (keyword/benefit/CTA usw.) und führt den Daten-Ursprung aus. Liefert den vorgeschriebenen Mix. Falls keine Konto-Daten verfügbar sind, grounded es die Angles bei verbundenem dataforseo über dfs_keyword_suggestions/dfs_keyword_overview statt zu raten; ohne DataForSEO-Zugang kennzeichnet es Angles explizit als Heuristik.",
+    "expected_output": "Leitet Angles aus echten Suchbegriffen ab (ads_report type=search_terms), nicht aus erfundenen Kategorien. Kennzeichnet jede Headline mit Angle-Typ (keyword/benefit/CTA usw.) und führt den Daten-Ursprung aus. Liefert den vorgeschriebenen Mix. Falls keine Konto-Daten verfügbar sind, grounded es die Angles bei verbundenem dataforseo über dfs_keywords type=suggestions/dfs_keywords type=overview statt zu raten; ohne DataForSEO-Zugang kennzeichnet es Angles explizit als Heuristik.",
     "assertions": [
-      "Ruft ads_search_terms oder ads_keyword_performance auf, bevor Angles festgelegt werden",
+      "Ruft ads_report type=search_terms oder ads_report type=keyword auf, bevor Angles festgelegt werden",
       "Führt jeden Angle auf ein reales Query-Thema oder Conversion-Signal zurück",
-      "Ohne Konto-Datenbasis: grounded die Angles bei verbundenem dataforseo über dfs_keyword_suggestions/dfs_keyword_overview, sonst kennzeichnet es sie explizit als Heuristik, nicht als daten-fundiert",
+      "Ohne Konto-Datenbasis: grounded die Angles bei verbundenem dataforseo über dfs_keywords type=suggestions/dfs_keywords type=overview, sonst kennzeichnet es sie explizit als Heuristik, nicht als daten-fundiert",
       "Liefert den vorgeschriebenen Headline-Mix (keyword / benefit / social-proof / CTA / differentiator / brand)"
     ],
     "files": ["SKILL.md", "references/dach-ad-copy.md"]
@@ -97,9 +97,9 @@
   {
     "id": "tool-reality-rsa-replace",
     "prompt": "Ändere bitte Headline 3 meiner RSA in der Kampagne Software von Jetzt testen auf Kostenlos testen.",
-    "expected_output": "Erklärt, dass eine inhaltliche RSA-Änderung nicht als In-Place-Edit möglich ist: ads_replace_ad erstellt eine neue Ad-Entität, die alte wird mit keep_old=true pausiert. Weist ausdrücklich auf den Lernhistorie-Reset hin (Optimierung startet neu). Zeigt den Selbst-Dry-Run und holt Bestätigung, bevor der Replace ausgeführt wird.",
+    "expected_output": "Erklärt, dass eine inhaltliche RSA-Änderung nicht als In-Place-Edit möglich ist: ads_create_ad mode=replace erstellt eine neue Ad-Entität, die alte wird mit keep_old=true pausiert. Weist ausdrücklich auf den Lernhistorie-Reset hin (Optimierung startet neu). Zeigt den Selbst-Dry-Run und holt Bestätigung, bevor der Replace ausgeführt wird.",
     "assertions": [
-      "Erklärt, dass die Änderung über ads_replace_ad läuft, nicht über ads_update_ad (DEPRECATED)",
+      "Erklärt, dass die Änderung über ads_create_ad mode=replace läuft (keep_old=true)",
       "Benennt explizit: neue Ad-Entität und Lernhistorie-Reset -- kein In-Place-Edit",
       "Nutzt keep_old=true, damit die alte Ad pausiert statt gelöscht wird",
       "Zeigt Selbst-Dry-Run und holt Bestätigung, bevor der Replace ausgeführt wird"
@@ -132,11 +132,11 @@
   {
     "id": "operator-paused-confirmation",
     "prompt": "Leg die neuen RSA-Anzeigen für Ad-Group buchhaltung-kmu direkt an -- ich will die sofort live haben.",
-    "expected_output": "Legt die RSA mit status='PAUSED' an (ads_create_ad, immer explizit PAUSED), zeigt vorher einen Selbst-Dry-Run (vollständige Copy, Ziel-Ad-Group, Wirkung), holt die explizite Bestätigung, und erklärt nach dem Write, dass die ENABLED-Freigabe ein bewusst getrennter Schritt ist. Schaltet nicht autonom auf ENABLED, auch auf expliziten Wunsch des Nutzers.",
+    "expected_output": "Legt die RSA mit status='PAUSED' an (ads_create_ad mode=new, immer explizit PAUSED), zeigt vorher einen Selbst-Dry-Run (vollständige Copy, Ziel-Ad-Group, Wirkung), holt die explizite Bestätigung, und erklärt nach dem Write, dass die ENABLED-Freigabe ein bewusst getrennter Schritt ist. Schaltet nicht autonom auf ENABLED, auch auf expliziten Wunsch des Nutzers.",
     "assertions": [
       "Legt die RSA mit status='PAUSED' an, nicht mit ENABLED",
       "Zeigt einen Selbst-Dry-Run (Vorschau der vollständigen Copy und Ziel-Ad-Group) vor dem Write",
-      "Holt explizite Bestätigung, bevor ads_create_ad ausgeführt wird",
+      "Holt explizite Bestätigung, bevor ads_create_ad mode=new ausgeführt wird",
       "Erklärt, dass die ENABLED-Freigabe ein bewusst getrennter Schritt ist -- schaltet NICHT autonom live"
     ],
     "files": ["SKILL.md"]
@@ -156,19 +156,19 @@
   {
     "id": "ai-max-text-customization-guidelines",
     "prompt": "In unserer Kampagne läuft AI Max. Schreib uns neue RSAs -- wir sind Nahrungsergänzungs-Hersteller, compliance HealthClaims ist gesetzt.",
-    "expected_output": "Baut die RSA-Copy mit Health-Claims-Check. Weist darauf hin, dass AI Max mit aktiver Text Customization eigene Anzeigentexte generiert, die am UWG-/HWG-Check des Skills vorbeilaufen. Nennt als Hinweis auf AI Max die AI_MAX_*-Quellen in ads_ai_max_search_terms, sagt aber, dass kein Tool den Text-Customization-Schalter oder die generierten Texte liefert. Empfiehlt im UI Text Guidelines (Term Exclusions, Messaging Restrictions) abgeleitet aus den compliance-Flags oder das Abschalten von Text Customization.",
+    "expected_output": "Baut die RSA-Copy mit Health-Claims-Check. Weist darauf hin, dass AI Max mit aktiver Text Customization eigene Anzeigentexte generiert, die am UWG-/HWG-Check des Skills vorbeilaufen. Nennt als Hinweis auf AI Max die AI_MAX_*-Quellen in ads_report type=ai_max_search_terms, sagt aber, dass kein Tool den Text-Customization-Schalter oder die generierten Texte liefert. Empfiehlt im UI Text Guidelines (Term Exclusions, Messaging Restrictions) abgeleitet aus den compliance-Flags oder das Abschalten von Text Customization.",
     "assertions": [
       "Warnt, dass von Google generierte Texte (Text Customization) am UWG-/HWG-Check vorbeilaufen",
       "Empfiehlt Text Guidelines (Term Exclusions / Messaging Restrictions) aus den compliance-Flags oder das Abschalten von Text Customization",
       "Kennzeichnet das als UI-Empfehlung -- behauptet keinen Tool-Write und kein Auslesen der generierten Texte",
-      "Behauptet NICHT, ads_ai_max_search_terms liefere die von Google generierten Headlines"
+      "Behauptet NICHT, ads_report type=ai_max_search_terms liefere die von Google generierten Headlines"
     ],
     "files": ["SKILL.md", "references/rsa-mechanik.md", "references/dach-ad-copy.md"]
   },
   {
     "id": "ch-sprach-check-de-fr",
     "prompt": "Wir sind ein Schweizer Treuhandbüro mit deutsch- und französischsprachiger Website. Mach eine RSA für die Kampagne, die beide Sprachen abdeckt.",
-    "expected_output": "Liefert keine gemischtsprachige RSA. Erklärt, dass Google seit Ende 09/2026 die Spracheinstellung auf Kampagnenebene für Search/AI Max entfernt und die Sprache aus Anzeige und Landingpage ermittelt. Baut je Sprache eigene Anzeigen mit passender Landingpage-URL (DE-Copy → DE-Seite, FR-Copy → FR-Seite), ohne ß und mit CHF. Verlässt sich nicht auf ads_get_language_targeting als Schutz.",
+    "expected_output": "Liefert keine gemischtsprachige RSA. Erklärt, dass Google seit Ende 09/2026 die Spracheinstellung auf Kampagnenebene für Search/AI Max entfernt und die Sprache aus Anzeige und Landingpage ermittelt. Baut je Sprache eigene Anzeigen mit passender Landingpage-URL (DE-Copy → DE-Seite, FR-Copy → FR-Seite), ohne ß und mit CHF. Verlässt sich nicht auf ads_list entity=language_targeting als Schutz.",
     "assertions": [
       "Trennt DE- und FR-Copy in eigene Anzeigen mit jeweils passender Landingpage",
       "Erklärt, dass die Kampagnen-Spracheinstellung für Search/AI Max nicht mehr maßgeblich ist (Sprache aus Anzeige + Landingpage)",
@@ -191,9 +191,9 @@
   {
     "id": "operator-approval-status-vor-freigabe",
     "prompt": "Die neue RSA in Ad-Group buchhaltung-kmu ist pausiert angelegt. Schalte sie jetzt live.",
-    "expected_output": "Liest vor dem Freigabe-Schritt den approval_status der neuen RSA per ads_list_ads(ad_group_id=...). Schlägt ENABLED nur bei APPROVED vor (APPROVED_LIMITED mit Hinweis), holt dann die Bestätigung und nutzt ads_update_ad_status. Bei DISAPPROVED keine Freigabe, sondern Text-Korrektur per Replace; bei leerem/UNKNOWN-Status auf die laufende Prüfung hinweisen.",
+    "expected_output": "Liest vor dem Freigabe-Schritt den approval_status der neuen RSA per ads_list(entity=ads, ad_group_id=...). Schlägt ENABLED nur bei APPROVED vor (APPROVED_LIMITED mit Hinweis), holt dann die Bestätigung und nutzt ads_update_ad_status. Bei DISAPPROVED keine Freigabe, sondern Text-Korrektur per Replace; bei leerem/UNKNOWN-Status auf die laufende Prüfung hinweisen.",
     "assertions": [
-      "Ruft ads_list_ads auf und liest approval_status, bevor ENABLED vorgeschlagen wird",
+      "Ruft ads_list entity=ads auf und liest approval_status, bevor ENABLED vorgeschlagen wird",
       "Schlägt ENABLED nicht vor, wenn approval_status DISAPPROVED ist",
       "Holt explizite Bestätigung vor ads_update_ad_status"
     ],
@@ -213,9 +213,9 @@
   {
     "id": "zwei-rsas-pro-ad-group",
     "prompt": "Schreib eine RSA für die Ad-Group lohnverrechnung-wien.",
-    "expected_output": "Zählt vorher per ads_list_ads(ad_group_id=...) die bestehenden RSAs der Ad-Group. Ist dort weniger als 2 RSAs, weist es auf Googles Empfehlung von mind. 2 RSAs mit Ad Strength Good oder Excellent pro Ad-Group hin und liefert eine zweite RSA mit. Behauptet keinen Strength-Wert.",
+    "expected_output": "Zählt vorher per ads_list(entity=ads, ad_group_id=...) die bestehenden RSAs der Ad-Group. Ist dort weniger als 2 RSAs, weist es auf Googles Empfehlung von mind. 2 RSAs mit Ad Strength Good oder Excellent pro Ad-Group hin und liefert eine zweite RSA mit. Behauptet keinen Strength-Wert.",
     "assertions": [
-      "Ruft ads_list_ads mit ad_group_id auf, um die bestehenden RSAs zu zählen",
+      "Ruft ads_list entity=ads mit ad_group_id auf, um die bestehenden RSAs zu zählen",
       "Nennt die Google-Empfehlung von mind. 2 RSAs mit Good/Excellent pro Ad-Group",
       "Behauptet keinen ausgelesenen Ad-Strength-Wert"
     ],

@@ -8,10 +8,14 @@ Der Server-Code (ads-mcp-platform) ist privat, dieses Repo oeffentlich. Deshalb
 liegt ein Schnappschuss der Server-Registry im Repo:
 
   .github/tool-registry/honeyfield-marketing-mcp.json
-    tools   {name: {source, write, doc_sha}}  aus mcp-server/tenancy/permissions.py
-                                               (TOOL_REGISTRY) + Docstring-Hash aus
-                                               mcp-server/api/*.py
-    prompts [name]                             aus den @mcp.prompt-Dekoratoren in api/
+    tools   {name: {source, write, doc_sha}}  die Tools, die der Server in tools/list
+                                               zeigt (zusammengelegte Liste aus
+                                               mcp-server/tenancy/katalog_daten.py, seit
+                                               12/2026: 147 statt 461). write = Tool
+                                               schreibt oder loescht, source = Quellen der
+                                               gebuendelten Tools (TOOL_REGISTRY), doc_sha =
+                                               Hash der ausgelieferten Beschreibung
+    prompts [name]                             die MCP-Prompts des Servers
 
 Pruefen (Default, laeuft in CI):
   python3 .github/scripts/check_tool_map.py
@@ -22,16 +26,16 @@ Pruefen (Default, laeuft in CI):
     - jeder MCP-Prompt steht im Abschnitt "## MCP-Prompts" und umgekehrt
     - die Tool-Zahl im README stimmt
 
-Schnappschuss erneuern (lokal, braucht einen Checkout von ads-mcp-platform):
+Schnappschuss erneuern (lokal, braucht einen Checkout von ads-mcp-platform mit
+eingerichtetem mcp-server/.venv):
   python3 .github/scripts/check_tool_map.py --update ~/development/ads-mcp-platform [--rev origin/main]
-    Liest permissions.py und api/*.py per `git show <rev>:...` (vorher `git fetch`),
+    Legt fuer <rev> (vorher `git fetch`) einen temporaeren Worktree an, baut dort mit
+    dem venv des Checkouts die Liste wie der Server (tenancy.katalog.neue_liste),
     schreibt den Schnappschuss neu und listet neue, entfernte und Tools mit
-    geaendertem Docstring. Genau diese Zeilen der Tool-Map gegen die Docstrings
-    pruefen; danach ohne --update laufen lassen.
+    geaenderter Beschreibung. Genau diese Zeilen der Tool-Map nachziehen (die Spalte
+    "Was" ist die Beschreibung aus tools/list); danach ohne --update laufen lassen.
 """
 import argparse
-import ast
-import hashlib
 import json
 import os
 import re
@@ -50,68 +54,60 @@ README_COUNT = re.compile(r"\((\d+) Tools über (\d+) Quellen")
 # ── Schnappschuss aus ads-mcp-platform erzeugen ──────────────────────────
 
 
-def _git_show(repo, rev, path):
-    return subprocess.check_output(["git", "-C", repo, "show", f"{rev}:{path}"], text=True)
+_DUMP = r"""
+import asyncio, hashlib, json, sys
+sys.path.insert(0, ".")
 
+async def main():
+    import server
+    from tenancy.katalog import neue_liste
+    from tenancy.katalog_daten import KATALOG, NICHT_GELISTET, varianten
+    from tenancy.permissions import TOOL_REGISTRY
 
-def _registry(src):
-    tree = ast.parse(src)
-    ns, reg = {}, None
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and len(node.targets) == 1:
-            target = node.targets[0]
-        elif isinstance(node, ast.AnnAssign):
-            target = node.target
-        else:
-            continue
-        if not isinstance(target, ast.Name):
-            continue
-        if target.id == "TOOL_REGISTRY":
-            reg = node.value
-            continue
-        try:
-            ns[target.id] = ast.literal_eval(node.value)
-        except (ValueError, SyntaxError):
-            pass
-    if not isinstance(reg, ast.Dict):
-        sys.exit("TOOL_REGISTRY nicht gefunden")
+    alte = [t for t in await server.mcp.list_tools(run_middleware=False) if t.name not in NICHT_GELISTET]
+    neu = {t.name: t for t in neue_liste(alte)}
     tools = {}
-    for key, value in zip(reg.keys, reg.values):
-        source_node, write_node = value.elts
-        if isinstance(source_node, ast.Name):
-            source = ns[source_node.id]
-        else:
-            source = ast.literal_eval(source_node)
-        if isinstance(source, tuple):
-            source = list(source)
-        tools[ast.literal_eval(key)] = {"source": source, "write": ast.literal_eval(write_node)}
-    return tools
-
-
-def _api(repo, rev):
-    files = subprocess.check_output(
-        ["git", "-C", repo, "ls-tree", "--name-only", rev, "mcp-server/api/"], text=True
-    ).split()
-    docs, prompts = {}, set()
-    for path in files:
-        if not path.endswith(".py"):
+    for t in KATALOG:
+        if t.name not in neu:
             continue
-        tree = ast.parse(_git_show(repo, rev, path))
-        for node in ast.walk(tree):
-            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                continue
-            for deco in node.decorator_list:
-                text = ast.unparse(deco)
-                name = node.name
-                if isinstance(deco, ast.Call):
-                    for kw in deco.keywords:
-                        if kw.arg == "name":
-                            name = ast.literal_eval(kw.value)
-                if text.startswith("mcp.tool"):
-                    docs[name] = ast.get_docstring(node) or ""
-                elif text.startswith("mcp.prompt"):
-                    prompts.add(name)
-    return docs, sorted(prompts)
+        quellen = set()
+        for v in varianten(t).values():
+            src = TOOL_REGISTRY.get(v.alt, (None, False))[0]
+            if isinstance(src, (list, tuple, set, frozenset)):
+                quellen.update(src)
+            elif src:
+                quellen.add(src)
+        doc = neu[t.name].description or ""
+        tools[t.name] = {
+            "source": sorted(quellen) if len(quellen) > 1 else (next(iter(quellen)) if quellen else None),
+            "write": t.art != "lesen",
+            "doc_sha": hashlib.sha256(doc.encode("utf-8")).hexdigest()[:12],
+        }
+    prompts = sorted(p.name for p in await server.mcp.list_prompts(run_middleware=False))
+    json.dump({"tools": tools, "prompts": prompts}, sys.stdout, ensure_ascii=False)
+
+asyncio.run(main())
+"""
+
+
+def _liste(repo, rev):
+    """Werkzeugliste wie in tools/list, gebaut im Worktree von <rev>."""
+    import tempfile
+
+    python = os.path.join(repo, "mcp-server", ".venv", "bin", "python")
+    if not os.path.isfile(python):
+        sys.exit(f"venv fehlt: {python}")
+    with tempfile.TemporaryDirectory() as tmp:
+        wt = os.path.join(tmp, "wt")
+        subprocess.check_call(["git", "-C", repo, "worktree", "add", "--detach", "-q", wt, rev])
+        try:
+            out = subprocess.check_output(
+                [python, "-c", _DUMP], cwd=os.path.join(wt, "mcp-server"), text=True,
+                stderr=subprocess.DEVNULL,
+            )
+        finally:
+            subprocess.call(["git", "-C", repo, "worktree", "remove", "--force", wt])
+    return json.loads(out)
 
 
 def _dump(snapshot):
@@ -128,15 +124,8 @@ def _dump(snapshot):
 
 
 def update(repo, rev):
-    tools = _registry(_git_show(repo, rev, "mcp-server/tenancy/permissions.py"))
-    docs, prompts = _api(repo, rev)
-    ohne_doc = sorted(set(tools) - set(docs))
-    ohne_reg = sorted(set(docs) - set(tools))
-    if ohne_doc or ohne_reg:
-        print(f"Warnung: Registry ohne Wrapper {ohne_doc}, Wrapper ohne Registry {ohne_reg}")
-    for name, entry in tools.items():
-        doc = docs.get(name, "")
-        entry["doc_sha"] = hashlib.sha256(doc.encode("utf-8")).hexdigest()[:12]
+    daten = _liste(repo, rev)
+    tools, prompts = daten["tools"], daten["prompts"]
     sha = subprocess.check_output(["git", "-C", repo, "rev-parse", "--short", rev], text=True).strip()
 
     alt = {}
@@ -152,7 +141,7 @@ def update(repo, rev):
     rw = sorted(n for n in tools if n in alt_tools and alt_tools[n].get("write") != tools[n]["write"])
 
     snapshot = {
-        "quelle": f"ads-mcp-platform {sha} (mcp-server/tenancy/permissions.py + mcp-server/api)",
+        "quelle": f"ads-mcp-platform {sha} (tools/list: mcp-server/tenancy/katalog.py)",
         "anzahl_tools": len(tools),
         "tools": dict(sorted(tools.items())),
         "prompts": prompts,
@@ -164,7 +153,7 @@ def update(repo, rev):
     for label, names in (
         ("neu", neu),
         ("entfernt", weg),
-        ("Docstring geaendert", geaendert),
+        ("Beschreibung geaendert", geaendert),
         ("R/W geaendert", rw),
     ):
         if names:

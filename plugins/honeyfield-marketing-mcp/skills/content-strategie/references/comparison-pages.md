@@ -23,7 +23,7 @@ DACH: Vergleichende Werbung ist zulässig, aber nur bei **belegbaren Faktenvergl
 - **Intent:** recherchiert Optionen, früher in der Journey.
 - **URL:** `/alternativen/[wettbewerber]-alternativen`. **Keywords:** „[Wettbewerber] Alternativen”, „beste [Wettbewerber] Alternativen”, „Tools wie [Wettbewerber]”.
 - **Aufbau:** Warum Alternativen gesucht werden → Worauf achten (Kriterien-Framework) → Liste der Alternativen (du zuerst, aber echte Optionen) → Vergleichstabelle → Detail je Alternative → Empfehlung nach Use Case → CTA.
-- **Wichtig:** **4–7 echte Alternativen** aufnehmen — mit `dfs_competitors_domain` ermitteln, nicht aus dem Gedächtnis raten. Genuin hilfreich zu sein baut Vertrauen und rankt besser.
+- **Wichtig:** **4–7 echte Alternativen** aufnehmen — mit `dfs_domain type=competitors` ermitteln, nicht aus dem Gedächtnis raten. Genuin hilfreich zu sein baut Vertrauen und rankt besser.
 
 ### 3. Du vs. [Wettbewerber]
 - **Intent:** vergleicht dich direkt mit einem bestimmten Wettbewerber.

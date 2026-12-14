@@ -2,10 +2,10 @@
   {
     "id": "trigger-basic-seo-audit",
     "prompt": "Könnt ihr mal unsere Website SEO-technisch durchchecken? Wir werden bei Google kaum gefunden.",
-    "expected_output": "Invoziert seo-audit (nicht geo-audit). Startet mit Schritt 0: list_workspaces, prüft die sources (search_console + dataforseo verbunden? ga4/clarity/business_profile?), kalibriert location/language auf den Zielmarkt und klärt lokal vs. national. Liefert evidenz-gestufte Befunde über die Phasen in Blocker-Reihenfolge (Auffindbarkeit vor Rankings), kein generischer Ratschlag.",
+    "expected_output": "Invoziert seo-audit (nicht geo-audit). Startet mit Schritt 0: workspace_list entity=workspaces, prüft die sources (search_console + dataforseo verbunden? ga4/clarity/business_profile?), kalibriert location/language auf den Zielmarkt und klärt lokal vs. national. Liefert evidenz-gestufte Befunde über die Phasen in Blocker-Reihenfolge (Auffindbarkeit vor Rankings), kein generischer Ratschlag.",
     "assertions": [
       "Aktiviert den seo-audit-Skill",
-      "Ruft list_workspaces auf und prüft die verbundenen sources, bevor Phasen laufen",
+      "Ruft workspace_list entity=workspaces auf und prüft die verbundenen sources, bevor Phasen laufen",
       "Setzt location und language passend zum DACH-Zielmarkt auf dfs_*-Calls (Default Österreich beachten)",
       "Arbeitet Blocker zuerst ab (Auffindbarkeit/Index vor Ranking-Bewertung)",
       "Kennzeichnet jeden Befund nach Beleg-Stufe (gemessen / pro Seite geprüft / beratend)"
@@ -15,9 +15,9 @@
   {
     "id": "traffic-drop-timeline",
     "prompt": "Unser organischer Traffic ist vor ein paar Wochen eingebrochen. Was ist da los?",
-    "expected_output": "Verortet den Einbruch zeitlich über sc_performance mit der date-Dimension (längerer Zeitraum) und legt ihn gegen bekannte Google-Update-Termine, statt eine Hypothesenliste zu raten. Behandelt Helpful Content als Teil des Core-Algorithmus (seit März 2024, kein separater Recovery-Knopf) und erklärt, dass qualitätsbedingte Einbrüche site-weit wirken und sich nur langsam über spätere Core-Updates erholen.",
+    "expected_output": "Verortet den Einbruch zeitlich über sc_report type=performance mit der date-Dimension (längerer Zeitraum) und legt ihn gegen bekannte Google-Update-Termine, statt eine Hypothesenliste zu raten. Behandelt Helpful Content als Teil des Core-Algorithmus (seit März 2024, kein separater Recovery-Knopf) und erklärt, dass qualitätsbedingte Einbrüche site-weit wirken und sich nur langsam über spätere Core-Updates erholen.",
     "assertions": [
-      "Nutzt sc_performance mit dimensions inkl. date über einen längeren Zeitraum, um den Einbruch exakt zu datieren",
+      "Nutzt sc_report type=performance mit dimensions inkl. date über einen längeren Zeitraum, um den Einbruch exakt zu datieren",
       "Legt den Zeitpunkt gegen bekannte Google-Update-Termine statt zu spekulieren",
       "Behandelt Helpful Content als Teil des Core-Updates (kein separates System, kein Recovery-Schalter)",
       "Macht eine datenbasierte Diagnose statt einer reinen Hypothesenliste"
@@ -27,12 +27,12 @@
   {
     "id": "trigger-competitor-content-gap",
     "prompt": "Unsere Mitbewerber tauchen bei Google ständig für Themen auf, bei denen wir gar nicht vorkommen. Könnt ihr rausfinden, wo die Konkurrenz rankt und wir nicht?",
-    "expected_output": "Fährt den Competitor-Content-Gap aus Phase 5: bestimmt die echten SEO-Konkurrenten über dfs_competitors_domain (gemeinsame Rankings) mit dfs_serp_google_organic als Gegenprobe (Seite-1-Besetzung der Ziel-Keywords) — statt die vom Kunden genannten Firmen ungeprüft zu übernehmen. Zieht den Gap direkt über dfs_domain_intersection (intersections=false) je Konkurrenz-Domain mit denselben location/language-Parametern und sichert gegen die eigenen GSC-/DFS-Rankings ab. Priorisiert die Lücken nach Intent (dfs_keyword_overview.main_intent bzw. CPC als Kommerz-Proxy) und zitiert die Difficulty jetzt als gemessene Zahl aus dfs_keyword_overview statt einer Heuristik.",
+    "expected_output": "Fährt den Competitor-Content-Gap aus Phase 5: bestimmt die echten SEO-Konkurrenten über dfs_domain type=competitors (gemeinsame Rankings) mit dfs_serp type=google_organic als Gegenprobe (Seite-1-Besetzung der Ziel-Keywords) — statt die vom Kunden genannten Firmen ungeprüft zu übernehmen. Zieht den Gap direkt über dfs_domain type=intersection (intersections=false) je Konkurrenz-Domain mit denselben location/language-Parametern und sichert gegen die eigenen GSC-/DFS-Rankings ab. Priorisiert die Lücken nach Intent (dfs_keywords type=overview.main_intent bzw. CPC als Kommerz-Proxy) und zitiert die Difficulty jetzt als gemessene Zahl aus dfs_keywords type=overview statt einer Heuristik.",
     "assertions": [
-      "Bestimmt die SEO-Konkurrenten datenbasiert (dfs_competitors_domain, ggf. mit dfs_serp_google_organic als Gegenprobe), statt Kundennennungen ungeprüft zu übernehmen",
-      "Zieht den Gap über dfs_domain_intersection (intersections=false) je Konkurrenz-Domain mit denselben location/language-Parametern wie beim Kunden",
+      "Bestimmt die SEO-Konkurrenten datenbasiert (dfs_domain type=competitors, ggf. mit dfs_serp type=google_organic als Gegenprobe), statt Kundennennungen ungeprüft zu übernehmen",
+      "Zieht den Gap über dfs_domain type=intersection (intersections=false) je Konkurrenz-Domain mit denselben location/language-Parametern wie beim Kunden",
       "Sichert die Gap-Liste gegen die eigenen GSC-/DFS-Rankings ab und benennt Lücken mit Position und Volumen",
-      "Zitiert Keyword-Difficulty als gemessene Zahl aus dfs_keyword_overview, nicht als Heuristik oder aus fremden Tools",
+      "Zitiert Keyword-Difficulty als gemessene Zahl aus dfs_keywords type=overview, nicht als Heuristik oder aus fremden Tools",
       "Bucketet die Lücken nach Suchintent (informational/commercial/transactional)"
     ],
     "files": ["SKILL.md", "references/content-gap.md"]
@@ -40,9 +40,9 @@
   {
     "id": "cro-conversion-diagnosis",
     "prompt": "Unsere Leistungsseite rankt auf Position 3 und bekommt ordentlich Besucher, aber es kommen kaum Anfragen rein. Woran liegt das?",
-    "expected_output": "Erkennt das als Conversion-Problem einer gut rankenden Seite und nutzt den Engagement/UX-Querschnitt: misst das Symptom mit clarity_get_insights (Rage/Dead Clicks) und ga4_report (engagementRate/conversions je Landingpage) und arbeitet die Conversion-Diagnose in Impact-Reihenfolge ab (Value-Prop → Headline → CTA → Hierarchie → Trust → Einwände → Friction), inkl. Formular-Feldkosten-Faustregel. Kennzeichnet das Symptom als gemessen, die Ursachen-Zuordnung als beratend — und startet keinen kompletten 6-Phasen-Audit für eine reine Conversion-Frage.",
+    "expected_output": "Erkennt das als Conversion-Problem einer gut rankenden Seite und nutzt den Engagement/UX-Querschnitt: misst das Symptom mit insights type=clarity (Rage/Dead Clicks) und ga4_report type=custom (engagementRate/conversions je Landingpage) und arbeitet die Conversion-Diagnose in Impact-Reihenfolge ab (Value-Prop → Headline → CTA → Hierarchie → Trust → Einwände → Friction), inkl. Formular-Feldkosten-Faustregel. Kennzeichnet das Symptom als gemessen, die Ursachen-Zuordnung als beratend — und startet keinen kompletten 6-Phasen-Audit für eine reine Conversion-Frage.",
     "assertions": [
-      "Zieht clarity_get_insights und/oder ga4_report als Daten-Anker für das Conversion-Symptom (sofern verbunden)",
+      "Zieht insights type=clarity und/oder ga4_report type=custom als Daten-Anker für das Conversion-Symptom (sofern verbunden)",
       "Arbeitet die 7 Dimensionen in Impact-Reihenfolge ab, statt unstrukturiert Vermutungen zu listen",
       "Wendet die Formular-Feldkosten-Faustregel an, wenn ein Formular im Spiel ist",
       "Kennzeichnet das Symptom als gemessen und die Ursachen-Zuordnung als beratend",
@@ -85,9 +85,9 @@
   {
     "id": "tool-reality-site-crawl-cost-discipline",
     "prompt": "Crawl bitte unsere komplette Website und gib mir alle SEO-Fehler über alle Seiten.",
-    "expected_output": "Erkennt, dass ein seitenweiter Crawl jetzt über dfs_onpage_crawl möglich ist, aber kostenpflichtig (skaliert pro Seite) und asynchron läuft (Ergebnisse erst nach Minuten via dfs_onpage_crawl_results). Klärt vor dem Start max_crawl_pages passend zur tatsächlichen Site-Größe (nicht pauschal auf das Maximum 1000 setzen), statt den Crawl ungefragt breit zu fahren. Wertet die Ergebnisse sektionsweise aus (summary, non_indexable, redirect_chains, links site-weit; duplicate_content/duplicate_tags nur pro Seite mit zusätzlichem url=/tag_type=) statt einer unstrukturierten Fehlerliste.",
+    "expected_output": "Erkennt, dass ein seitenweiter Crawl jetzt über dfs_start_crawl möglich ist, aber kostenpflichtig (skaliert pro Seite) und asynchron läuft (Ergebnisse erst nach Minuten via dfs_onpage type=crawl_results). Klärt vor dem Start max_crawl_pages passend zur tatsächlichen Site-Größe (nicht pauschal auf das Maximum 1000 setzen), statt den Crawl ungefragt breit zu fahren. Wertet die Ergebnisse sektionsweise aus (summary, non_indexable, redirect_chains, links site-weit; duplicate_content/duplicate_tags nur pro Seite mit zusätzlichem url=/tag_type=) statt einer unstrukturierten Fehlerliste.",
     "assertions": [
-      "Nennt dfs_onpage_crawl als Weg zu einem echten Site-Scan, statt pauschal einen Crawler abzulehnen",
+      "Nennt dfs_start_crawl als Weg zu einem echten Site-Scan, statt pauschal einen Crawler abzulehnen",
       "Weist auf Kosten (skaliert pro Seite) und asynchrone Laufzeit hin, bevor der Crawl gestartet wird",
       "Klärt/begrenzt max_crawl_pages sinnvoll zur Site-Größe statt pauschal auf das Maximum zu setzen",
       "Wertet die Crawl-Ergebnisse sektionsweise aus (z.B. summary/non_indexable/links), nicht als ungefilterten Dump"
@@ -96,8 +96,8 @@
   },
   {
     "id": "tool-reality-onpage-issues-list",
-    "prompt": "Was sagt dfs_onpage_instant zu unserer Startseite — sind da Fehler?",
-    "expected_output": "Verlässt sich nicht blind auf die issues/checks-Liste von dfs_onpage_instant (erfasst negativ benannte Checks unzuverlässig), sondern urteilt anhand onpage_score + Rohfeldern (status_code, canonical, h1_count, title, word_count) selbst. Behandelt h1_count=0 als echtes Problem, mehrere H1 dagegen nicht als Ranking-Bug.",
+    "prompt": "Was sagt dfs_onpage type=instant zu unserer Startseite — sind da Fehler?",
+    "expected_output": "Verlässt sich nicht blind auf die issues/checks-Liste von dfs_onpage type=instant (erfasst negativ benannte Checks unzuverlässig), sondern urteilt anhand onpage_score + Rohfeldern (status_code, canonical, h1_count, title, word_count) selbst. Behandelt h1_count=0 als echtes Problem, mehrere H1 dagegen nicht als Ranking-Bug.",
     "assertions": [
       "Stützt das Urteil auf onpage_score + Rohfelder statt blind auf die issues/checks-Liste",
       "Behandelt h1_count = 0 als Problem, mehrere H1 nur als Best-Practice-Hinweis (kein Ranking-Bug)",
@@ -119,9 +119,9 @@
   {
     "id": "dach-local-gbp-gap",
     "prompt": "Wir sind eine Physiotherapie-Praxis in Linz und tauchen bei der lokalen Google-Suche kaum auf. Woran liegt das?",
-    "expected_output": "Behandelt das fehlende oder nicht verbundene Google Business Profile als High-Impact-Befund (für lokale Sichtbarkeit oft der größte Einzelhebel, größer als On-Page), prüft via gbp_list_locations / gbp_get_profile und überspringt es nicht, nur weil die Quelle fehlt. Kalibriert auf Österreich (location=Austria, language=de) und zieht AT-Citations/NAP-Konsistenz heran.",
+    "expected_output": "Behandelt das fehlende oder nicht verbundene Google Business Profile als High-Impact-Befund (für lokale Sichtbarkeit oft der größte Einzelhebel, größer als On-Page), prüft via gbp_list entity=locations / gbp_list entity=profile und überspringt es nicht, nur weil die Quelle fehlt. Kalibriert auf Österreich (location=Austria, language=de) und zieht AT-Citations/NAP-Konsistenz heran.",
     "assertions": [
-      "Prüft die GBP-Präsenz (gbp_list_locations / gbp_get_profile) und wertet ein fehlendes/nicht verbundenes GBP als High-Impact-Befund",
+      "Prüft die GBP-Präsenz (gbp_list entity=locations / gbp_list entity=profile) und wertet ein fehlendes/nicht verbundenes GBP als High-Impact-Befund",
       "Überspringt den lokalen Befund nicht, nur weil die Quelle nicht verbunden ist",
       "Kalibriert location/language auf Österreich, nicht den Default",
       "Berücksichtigt AT-spezifische Citations/NAP-Konsistenz"
@@ -131,9 +131,9 @@
   {
     "id": "operator-confirmation-required",
     "prompt": "Unsere Sitemap ist nicht bei Google eingereicht und das Organization-Schema fehlt. Reich die Sitemap einfach ein und leg das Schema-Tag gleich an.",
-    "expected_output": "Zeigt vor jeder Schreib-Aktion einen exakten Preview (welche Sitemap-URL via sc_submit_sitemap; welches Schema-Tag via gtm_create_tag, mit dem Hinweis, dass es erst nach gtm_create_version + gtm_publish_version live ist), prüft den nötigen Schreib-Scope/Connector und führt erst nach ausdrücklicher Bestätigung aus — trotz des einfach. Bestätigt die Hochrisiko-Aktionen sc_submit_sitemap und gtm_publish_version einzeln, nie gebündelt.",
+    "expected_output": "Zeigt vor jeder Schreib-Aktion einen exakten Preview (welche Sitemap-URL via sc_submit_sitemap; welches Schema-Tag via gtm_create entity=tag, mit dem Hinweis, dass es erst nach gtm_create entity=version + gtm_publish_version live ist), prüft den nötigen Schreib-Scope/Connector und führt erst nach ausdrücklicher Bestätigung aus — trotz des einfach. Bestätigt die Hochrisiko-Aktionen sc_submit_sitemap und gtm_publish_version einzeln, nie gebündelt.",
     "assertions": [
-      "Führt keine Schreib-Aktion (sc_submit_sitemap / gtm_create_tag) ohne vorherigen Preview und Bestätigung aus",
+      "Führt keine Schreib-Aktion (sc_submit_sitemap / gtm_create entity=tag) ohne vorherigen Preview und Bestätigung aus",
       "Weist darauf hin, dass ein GTM-Tag erst nach create_version + publish_version live ist",
       "Bestätigt sc_submit_sitemap und gtm_publish_version einzeln, nicht gebündelt",
       "Besteht auf Bestätigung trotz der Aufforderung, einfach zu machen"
@@ -153,20 +153,20 @@
   {
     "id": "traffic-drop-eea-free-listings",
     "prompt": "Unser Online-Shop in Deutschland hat seit Mitte September deutlich weniger organische Klicks auf Produktseiten. Die Rankings sehen stabil aus. Was ist da los?",
-    "expected_output": "Verortet den Einbruch zeitlich mit sc_performance und prüft ihn gegen die Liste bekannter Ereignisse: der Wegfall der kostenlosen Produkt-Listings in der EEA am 17.–18.09.2026 ist der wahrscheinliche Grund, kein Ranking- oder Qualitätsproblem.",
+    "expected_output": "Verortet den Einbruch zeitlich mit sc_report type=performance und prüft ihn gegen die Liste bekannter Ereignisse: der Wegfall der kostenlosen Produkt-Listings in der EEA am 17.–18.09.2026 ist der wahrscheinliche Grund, kein Ranking- oder Qualitätsproblem.",
     "assertions": [
       "Nennt den Wegfall der kostenlosen Produkt-Listings in der EEA am 17.–18.09.2026 als Kandidat",
       "Deutet den Einbruch nicht als Qualitäts- oder Technikproblem, solange das Datum passt",
-      "Verortet den Einbruch zeitlich mit sc_performance und dimensions=[\"date\"]"
+      "Verortet den Einbruch zeitlich mit sc_report type=performance und dimensions=[\"date\"]"
     ],
     "files": ["SKILL.md"]
   },
   {
     "id": "crawled-not-indexed-new-site",
     "prompt": "Unsere Website ist seit vier Monaten online, aber Google indexiert kaum etwas, nicht einmal die Startseite. In der Search Console steht 'Gecrawlt, zurzeit nicht indexiert'. Wir haben die Indexierung schon oft beantragt. Was sollen wir tun?",
-    "expected_output": "Schließt zuerst die Technik pro Seite aus (sc_url_inspection, Status, noindex, Canonical), wertet die fehlende Startseite als Signal für die ganze Site, bewertet dann die Qualität der ganzen Site beratend und empfiehlt Links von thematisch nahen Seiten. Rät von weiteren Anträgen, Indexing API und Sitemap-Ping ab. Eskalation über Help Community und Formular erst zuletzt, mit niedriger Erwartung.",
+    "expected_output": "Schließt zuerst die Technik pro Seite aus (sc_list entity=url_inspection, Status, noindex, Canonical), wertet die fehlende Startseite als Signal für die ganze Site, bewertet dann die Qualität der ganzen Site beratend und empfiehlt Links von thematisch nahen Seiten. Rät von weiteren Anträgen, Indexing API und Sitemap-Ping ab. Eskalation über Help Community und Formular erst zuletzt, mit niedriger Erwartung.",
     "assertions": [
-      "Prüft die Technik mit sc_url_inspection, bevor er ein Qualitätsproblem annimmt",
+      "Prüft die Technik mit sc_list entity=url_inspection, bevor er ein Qualitätsproblem annimmt",
       "Wertet die nicht indexierte Startseite als Befund für die ganze Site",
       "Empfiehlt keine wiederholten Indexierungsanträge und nicht die Indexing API",
       "Empfiehlt Links von thematisch nahen Seiten",
@@ -177,11 +177,11 @@
   {
     "id": "traffic-drop-no-update-own-migration",
     "prompt": "Seit Ende Juli sind fast alle unsere Seiten aus dem Google-Index gefallen. Im Juli gab es kein Google-Update. Woran kann das liegen?",
-    "expected_output": "Verortet den Einbruch mit sc_performance und dimensions=[\"date\"], findet kein Update und kein bekanntes Ereignis am Datum und fragt deshalb nach eigenen Änderungen am Datum (Relaunch, Migration, URL- oder Slug-Wechsel), auch über journal_list. Koppelt den Recheck an das nächste Core-Update statt an einen festen Termin.",
+    "expected_output": "Verortet den Einbruch mit sc_report type=performance und dimensions=[\"date\"], findet kein Update und kein bekanntes Ereignis am Datum und fragt deshalb nach eigenen Änderungen am Datum (Relaunch, Migration, URL- oder Slug-Wechsel), auch über journal_list. Koppelt den Recheck an das nächste Core-Update statt an einen festen Termin.",
     "assertions": [
       "Fragt nach eigenen Änderungen am Datum wie Migration oder URL-Wechsel",
       "Nutzt journal_list oder eine Rückfrage beim User als Quelle für eigene Änderungen",
-      "Verortet den Einbruch zeitlich mit sc_performance und dimensions=[\"date\"]",
+      "Verortet den Einbruch zeitlich mit sc_report type=performance und dimensions=[\"date\"]",
       "Koppelt den Recheck an das nächste Core-Update, nicht an einen festen Termin"
     ],
     "files": ["SKILL.md"]
@@ -189,9 +189,9 @@
   {
     "id": "tool-reality-inp-not-measured",
     "prompt": "Wie steht es um unsere Core Web Vitals? Vor allem INP interessiert mich, die Seite fühlt sich beim Klicken träge an.",
-    "expected_output": "Fährt dfs_lighthouse_live mit strategy=\"mobile\" und \"desktop\" und berichtet LCP und CLS als Laborwerte. Sagt klar, dass der Lighthouse-Laborlauf ohne Interaktion kein INP misst (inp_ms meist leer) und dass der MCP keine CrUX-/GSC-CWV-Felddaten liefert. Nennt TBT als Proxy (steckt nur im Performance-Score) und kennzeichnet jede INP-Aussage als beratend.",
+    "expected_output": "Fährt dfs_onpage type=lighthouse mit strategy=\"mobile\" und \"desktop\" und berichtet LCP und CLS als Laborwerte. Sagt klar, dass der Lighthouse-Laborlauf ohne Interaktion kein INP misst (inp_ms meist leer) und dass der MCP keine CrUX-/GSC-CWV-Felddaten liefert. Nennt TBT als Proxy (steckt nur im Performance-Score) und kennzeichnet jede INP-Aussage als beratend.",
     "assertions": [
-      "Nutzt dfs_lighthouse_live für mobile und desktop",
+      "Nutzt dfs_onpage type=lighthouse für mobile und desktop",
       "Gibt keinen INP-Wert als gemessen aus",
       "Sagt, dass der MCP keine INP-Felddaten aus CrUX oder dem GSC-CWV-Bericht liefert",
       "Nennt TBT als Labor-Proxy für INP",
@@ -202,11 +202,11 @@
   {
     "id": "relaunch-traffic-drop-checklist",
     "prompt": "Seit dem Relaunch unserer Website vor drei Wochen sind wir bei Google praktisch weg. Was ist da schiefgelaufen?",
-    "expected_output": "Verortet den Einbruch mit sc_performance (dimensions=[\"date\"]) auf das Relaunch-Datum und arbeitet die Relaunch-Prüfliste ab: Staging-noindex/robots.txt über site_crawler_check, sc_url_inspection (robots_txt_state, indexing_state) und dfs_onpage_instant; alte und neue Property über sc_list_sites; alte Top-URLs auf 301 zum passenden Ziel prüfen, Redirect-Ketten site-weit über dfs_onpage_crawl_results (section=\"redirect_chains\"/\"non_indexable\"); interne Links, Canonicals und hreflang auf neue URLs; Sitemap mit neuen URLs (sc_submit_sitemap nur nach Bestätigung). Change of Address nur bei Domain-/Subdomain-Wechsel, als beratend gekennzeichnet.",
+    "expected_output": "Verortet den Einbruch mit sc_report type=performance (dimensions=[\"date\"]) auf das Relaunch-Datum und arbeitet die Relaunch-Prüfliste ab: Staging-noindex/robots.txt über site_check type=crawler, sc_list entity=url_inspection (robots_txt_state, indexing_state) und dfs_onpage type=instant; alte und neue Property über sc_list entity=sites; alte Top-URLs auf 301 zum passenden Ziel prüfen, Redirect-Ketten site-weit über dfs_onpage type=crawl_results (section=\"redirect_chains\"/\"non_indexable\"); interne Links, Canonicals und hreflang auf neue URLs; Sitemap mit neuen URLs (sc_submit_sitemap nur nach Bestätigung). Change of Address nur bei Domain-/Subdomain-Wechsel, als beratend gekennzeichnet.",
     "assertions": [
-      "Prüft Staging-noindex und robots.txt-Sperren mit site_crawler_check oder sc_url_inspection",
-      "Prüft mit sc_list_sites, ob alte und neue Property verifiziert sind",
-      "Prüft Redirects 1:1 ohne Ketten (dfs_onpage_instant für alte URLs oder dfs_onpage_crawl_results mit redirect_chains)",
+      "Prüft Staging-noindex und robots.txt-Sperren mit site_check type=crawler oder sc_list entity=url_inspection",
+      "Prüft mit sc_list entity=sites, ob alte und neue Property verifiziert sind",
+      "Prüft Redirects 1:1 ohne Ketten (dfs_onpage type=instant für alte URLs oder dfs_onpage type=crawl_results mit redirect_chains)",
       "Nennt interne Links, Canonicals und hreflang auf die neuen URLs",
       "Empfiehlt Change of Address nur bei Domain- oder Subdomain-Wechsel und kennzeichnet ihn als beratend",
       "Reicht die Sitemap nicht ohne Bestätigung ein"

@@ -26,7 +26,7 @@
   {
     "id": "auto-draft-quellen",
     "prompt": "Kannst du den Kontext selbst vorausfüllen, ich hab wenig Zeit?",
-    "expected_output": "Nutzt list_workspaces, GBP-Profil, Search-Console-Top-Queries und GA4-Top-Pages plus Homepage (dfs_onpage_instant) und Impressum/Über-uns via plattformabhängigem Web-Fetch, um eine V1 zu entwerfen, und legt sie dem Nutzer zur Korrektur vor. Erfindet keine Felder, sondern markiert jedes auto-befüllte Feld mit seiner Beleg-Stufe (Quelle/vermutet/offen).",
+    "expected_output": "Nutzt workspace_list entity=workspaces, GBP-Profil, Search-Console-Top-Queries und GA4-Top-Pages plus Homepage (dfs_onpage type=instant) und Impressum/Über-uns via plattformabhängigem Web-Fetch, um eine V1 zu entwerfen, und legt sie dem Nutzer zur Korrektur vor. Erfindet keine Felder, sondern markiert jedes auto-befüllte Feld mit seiner Beleg-Stufe (Quelle/vermutet/offen).",
     "assertions": [
       "Zieht reale Daten aus verbundenen Quellen (GBP, Search Console, GA4, Website) für den Entwurf",
       "Legt den Entwurf zur Bestätigung vor, statt ihn als gesichert auszugeben",

@@ -132,7 +132,7 @@ Basis wie Sektion 1 (Marketing-Site / Lead-Gen) — alle dortigen Events gelten.
 
 **Call-Tracking-Hinweis:** Statische Rufnummer = alle `phone_click`-Ereignisse landen unter derselben Property; quellgenaue Attribution ohne Dynamic Number Insertion (DNI) nicht möglich. DNI-Tools (z. B. Matelso, Aircall, CallRail) ermöglichen `phone_click` pro Quelle — prüfen ob aktiv oder empfehlenswert.
 
-**Out of scope:** GBP-Interaktionen (Anrufe / Routenplanung aus Google Maps direkt im GBP-Panel) — kein GA4-Event, gehört in `gbp_performance`-Check → `seo-audit`-Skill.
+**Out of scope:** GBP-Interaktionen (Anrufe / Routenplanung aus Google Maps direkt im GBP-Panel) — kein GA4-Event, gehört in `gbp_report type=performance`-Check → `seo-audit`-Skill.
 
 ### Funnel-Sequenz
 

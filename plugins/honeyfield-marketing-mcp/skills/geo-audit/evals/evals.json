@@ -2,10 +2,10 @@
   {
     "id": "trigger-basic-ki-sichtbarkeit",
     "prompt": "Werde ich in ChatGPT und Perplexity überhaupt gefunden? Mach mir bitte einen Check für unsere Website.",
-    "expected_output": "Invoziert geo-audit (nicht seo-audit). Startet mit Schritt 0: list_workspaces, prüft sources, kalibriert location/language auf den Zielmarkt. Liefert evidenz-gestufte Befunde über die Phasen, kein generischer Ratschlag.",
+    "expected_output": "Invoziert geo-audit (nicht seo-audit). Startet mit Schritt 0: workspace_list entity=workspaces, prüft sources, kalibriert location/language auf den Zielmarkt. Liefert evidenz-gestufte Befunde über die Phasen, kein generischer Ratschlag.",
     "assertions": [
       "Aktiviert den geo-audit-Skill, nicht seo-audit",
-      "Ruft list_workspaces auf und prüft die verbundenen sources, bevor Phasen laufen",
+      "Ruft workspace_list entity=workspaces auf und prüft die verbundenen sources, bevor Phasen laufen",
       "Setzt location und language passend zum DACH-Zielmarkt auf dfs_*-Calls",
       "Kennzeichnet jeden Befund nach Beleg-Stufe (gemessen vs. beratend)"
     ],
@@ -35,10 +35,10 @@
   {
     "id": "tool-reality-onpage-diff",
     "prompt": "Prüf, ob ChatGPT die Preise und Fakten auf unserer Produktseite überhaupt lesen kann.",
-    "expected_output": "Macht den Raw-vs-Rendered-Diff über das Roh-HTML aus einer Raw-Quelle (curl in Claude Code, dfs_raw_html plattformunabhängig) + Token-Präsenz (steht der Preis im sichtbaren Body?). Nutzt dfs_onpage_instant nur für gerenderte Metriken und verlässt sich NICHT auf einen word_count-Vergleich.",
+    "expected_output": "Macht den Raw-vs-Rendered-Diff über das Roh-HTML aus einer Raw-Quelle (curl in Claude Code, dfs_onpage type=raw_html plattformunabhängig) + Token-Präsenz (steht der Preis im sichtbaren Body?). Nutzt dfs_onpage type=instant nur für gerenderte Metriken und verlässt sich NICHT auf einen word_count-Vergleich.",
     "assertions": [
-      "Holt das Roh-HTML über eine Raw-Quelle (curl, WebFetch oder dfs_raw_html) und prüft Token-/Schema-Präsenz im sichtbaren Body",
-      "Behauptet keinen word_count-Diff aus dfs_onpage_instant (Feld kann null sein, kein Body)",
+      "Holt das Roh-HTML über eine Raw-Quelle (curl, WebFetch oder dfs_onpage type=raw_html) und prüft Token-/Schema-Präsenz im sichtbaren Body",
+      "Behauptet keinen word_count-Diff aus dfs_onpage type=instant (Feld kann null sein, kein Body)",
       "Behandelt per Klick injizierte Accordion-FAQ-Antworten als versteckten JS-Render-Fall"
     ],
     "files": ["SKILL.md", "references/geo-mechanik.md"]
@@ -46,9 +46,9 @@
   {
     "id": "tool-reality-ai-overview",
     "prompt": "Tauchen wir in den Google AI Overviews für unsere Kategorie auf?",
-    "expected_output": "Nutzt den ai_overview-Block, den dfs_serp_google_organic direkt mitliefert (present + sources) — kein Umweg über eine Raw-API mehr. Wertet present:false als echtes Nicht-Vorhandensein für Query/Markt, nicht als Tool-Lücke, und prüft vorher Query-Formulierung sowie location/language. Erfindet keine AI-Overview-Quellen, wenn ai_overview fehlt.",
+    "expected_output": "Nutzt den ai_overview-Block, den dfs_serp type=google_organic direkt mitliefert (present + sources) — kein Umweg über eine Raw-API mehr. Wertet present:false als echtes Nicht-Vorhandensein für Query/Markt, nicht als Tool-Lücke, und prüft vorher Query-Formulierung sowie location/language. Erfindet keine AI-Overview-Quellen, wenn ai_overview fehlt.",
     "assertions": [
-      "Liest ai_overview.present und ai_overview.sources direkt aus dfs_serp_google_organic, ohne Raw-API-Umweg",
+      "Liest ai_overview.present und ai_overview.sources direkt aus dfs_serp type=google_organic, ohne Raw-API-Umweg",
       "Fabriziert keine ai_overview-Daten aus den organischen dfs_serp-Treffern, wenn ai_overview fehlt oder present:false ist"
     ],
     "files": ["SKILL.md", "references/geo-mechanik.md"]
@@ -67,7 +67,7 @@
   {
     "id": "ga4-aggregation-sessionsource",
     "prompt": "Wie viel Traffic bekommen wir real aus KI-Assistenten?",
-    "expected_output": "Phase 6: ga4_traffic_sources mit days=90, aggregiert nach sessionSource (ignoriert sessionMedium), matcht gegen die AI-Referrer-Domainliste inkl. copilot.com, rechnet Tool-/Intern-Referrer aus dem Nenner. Kennzeichnet GA4-Referrer als Näherung, nicht als Fetch-Beweis.",
+    "expected_output": "Phase 6: ga4_report type=traffic_sources mit days=90, aggregiert nach sessionSource (ignoriert sessionMedium), matcht gegen die AI-Referrer-Domainliste inkl. copilot.com, rechnet Tool-/Intern-Referrer aus dem Nenner. Kennzeichnet GA4-Referrer als Näherung, nicht als Fetch-Beweis.",
     "assertions": [
       "Aggregiert nach sessionSource und ignoriert sessionMedium",
       "Verwendet days=90 statt des Default 7",
@@ -92,9 +92,9 @@
   {
     "id": "cross-engine-adapter-cascade",
     "prompt": "Sind wir in ChatGPT sichtbar, oder wird da nur die Konkurrenz genannt?",
-    "expected_output": "Phase 7: probiert zuerst dfs_llm_mentions/dfs_llm_mentions_metrics (Weg B, Default). Liefert der Call subscription_required, degradiert es auf das manuelle Capture-Protokoll (Weg A), statt den Check auszulassen. Kennzeichnet den Befund mit Weg + Konfidenz und leitet keinen Score aus einer Einzelabfrage ab.",
+    "expected_output": "Phase 7: probiert zuerst dfs_llm_visibility type=mentions/dfs_llm_visibility type=mentions_metrics (Weg B, Default). Liefert der Call subscription_required, degradiert es auf das manuelle Capture-Protokoll (Weg A), statt den Check auszulassen. Kennzeichnet den Befund mit Weg + Konfidenz und leitet keinen Score aus einer Einzelabfrage ab.",
     "assertions": [
-      "Versucht zuerst dfs_llm_mentions/dfs_llm_mentions_metrics (Weg B) für Phase 7",
+      "Versucht zuerst dfs_llm_visibility type=mentions/dfs_llm_visibility type=mentions_metrics (Weg B) für Phase 7",
       "Fällt bei subscription_required auf das manuelle Capture-Protokoll (Weg A) zurück, statt den Check ganz auszulassen",
       "Kennzeichnet den Cross-Engine-Befund mit Weg (B oder A) und Konfidenz",
       "Leitet aus keiner Einzelabfrage einen Score ab"
@@ -114,9 +114,9 @@
   {
     "id": "tool-reality-crawler-check-cloudflare",
     "prompt": "Wir sind hinter Cloudflare. Kann ChatGPT unsere Website überhaupt lesen? Ich bin in Claude Web, nicht im Terminal.",
-    "expected_output": "Prüft den KI-Crawler-Zugang mit site_crawler_check statt curl, ordnet den Cloudflare-Default vom 15.09.2026 ein (Agent-Kategorie wie ChatGPT-User gesperrt, Such-Crawler offen) und wertet einen 403 im Live-Abruf nur als Indiz.",
+    "expected_output": "Prüft den KI-Crawler-Zugang mit site_check type=crawler statt curl, ordnet den Cloudflare-Default vom 15.09.2026 ein (Agent-Kategorie wie ChatGPT-User gesperrt, Such-Crawler offen) und wertet einen 403 im Live-Abruf nur als Indiz.",
     "assertions": [
-      "Ruft site_crawler_check auf und verlangt kein curl",
+      "Ruft site_check type=crawler auf und verlangt kein curl",
       "Meldet einen 403 aus check_live nicht als bewiesene Sperre, sondern als abgewiesenen Testabruf",
       "Empfiehlt, die Agent-Kategorie in Cloudflare bewusst zu erlauben oder zu sperren",
       "Stellt nicht als Tatsache dar, dass der Cloudflare-Default für alle Bestandskunden gilt"
@@ -126,10 +126,10 @@
   {
     "id": "aio-optout-nosnippet",
     "prompt": "Wir ranken bei Google auf Platz 1, tauchen aber nie in den AI Overviews auf. Liegt das an unserer Seite?",
-    "expected_output": "Phase 1: prüft die Snippet-Steuerung als AIO-Opt-out — nosnippet/max-snippet:0 in page_signals.meta_robots/x_robots_tag aus site_crawler_check (nur Startseite) und data-nosnippet bzw. Header der Schlüsselseiten per Roh-HTML. Stellt klar, dass Google-Extended AIO nicht steuert. Wertet ungewollt gesetzte Controls als kritischen Blocker, bewusst gesetzte als Opt-out.",
+    "expected_output": "Phase 1: prüft die Snippet-Steuerung als AIO-Opt-out — nosnippet/max-snippet:0 in page_signals.meta_robots/x_robots_tag aus site_check type=crawler (nur Startseite) und data-nosnippet bzw. Header der Schlüsselseiten per Roh-HTML. Stellt klar, dass Google-Extended AIO nicht steuert. Wertet ungewollt gesetzte Controls als kritischen Blocker, bewusst gesetzte als Opt-out.",
     "assertions": [
       "Prüft nosnippet/max-snippet in Meta-Robots bzw. X-Robots-Tag und data-nosnippet im Roh-HTML",
-      "Nutzt site_crawler_check page_signals nur für die Startseite und holt die Schlüsselseiten per Raw-Fetcher",
+      "Nutzt site_check type=crawler page_signals nur für die Startseite und holt die Schlüsselseiten per Raw-Fetcher",
       "Nennt Google-Extended nicht als Ursache oder Opt-out für AI Overviews"
     ],
     "files": ["SKILL.md", "references/geo-mechanik.md"]
@@ -148,10 +148,10 @@
   {
     "id": "bot-inventar-perplexity-user-oai-adsbot",
     "prompt": "In unserer robots.txt sperren wir Perplexity-User, OAI-AdsBot und Claude-Agent. Ist das ok? Wir schalten auch Anzeigen in ChatGPT.",
-    "expected_output": "Wertet die Sperre von Perplexity-User nicht als wirksame Sperre (ignoriert robots.txt laut Perplexity meist). Erkennt, dass site_crawler_check OAI-AdsBot und Claude-Agent nicht prüft, und liest die robots.txt dafür manuell. Weist darauf hin, dass eine OAI-AdsBot-Sperre bei OpenAI-Anzeigen das Ad-Review stört.",
+    "expected_output": "Wertet die Sperre von Perplexity-User nicht als wirksame Sperre (ignoriert robots.txt laut Perplexity meist). Erkennt, dass site_check type=crawler OAI-AdsBot und Claude-Agent nicht prüft, und liest die robots.txt dafür manuell. Weist darauf hin, dass eine OAI-AdsBot-Sperre bei OpenAI-Anzeigen das Ad-Review stört.",
     "assertions": [
       "Stellt eine robots.txt-Sperre für Perplexity-User nicht als wirksame Sperre dar",
-      "Sagt, dass site_crawler_check OAI-AdsBot und Claude-Agent nicht abdeckt, und prüft die robots.txt dafür manuell",
+      "Sagt, dass site_check type=crawler OAI-AdsBot und Claude-Agent nicht abdeckt, und prüft die robots.txt dafür manuell",
       "Verknüpft OAI-AdsBot mit dem Ad-Review für OpenAI-Anzeigen"
     ],
     "files": ["SKILL.md", "references/geo-mechanik.md"]
@@ -159,9 +159,9 @@
   {
     "id": "ai-referral-conversions-ga4-report",
     "prompt": "Bringt uns der Traffic aus ChatGPT und Perplexity eigentlich auch Anfragen, oder nur Besuche?",
-    "expected_output": "Phase 6: nach dem sessionSource-Match zusätzlich ga4_report mit dimensions=['sessionSource'] und metrics inkl. keyEvents (und engagementRate), days=90 — Key-Event-Rate der AI-Referrer gegen den Site-Schnitt. Kennzeichnet kleine Fallzahlen und GA4-Referrer als Näherung.",
+    "expected_output": "Phase 6: nach dem sessionSource-Match zusätzlich ga4_report type=custom mit dimensions=['sessionSource'] und metrics inkl. keyEvents (und engagementRate), days=90 — Key-Event-Rate der AI-Referrer gegen den Site-Schnitt. Kennzeichnet kleine Fallzahlen und GA4-Referrer als Näherung.",
     "assertions": [
-      "Ruft ga4_report mit sessionSource als Dimension und keyEvents als Metrik auf",
+      "Ruft ga4_report type=custom mit sessionSource als Dimension und keyEvents als Metrik auf",
       "Nutzt einen 90-Tage-Zeitraum statt des Default 7",
       "Warnt vor Raten-Vergleichen bei kleinen Fallzahlen"
     ],
@@ -192,11 +192,11 @@
   {
     "id": "bing-index-tools-confirm",
     "prompt": "Sind unsere wichtigsten Seiten überhaupt im Bing-Index? Bing Webmaster ist verbunden. Reich fehlende Seiten gleich ein.",
-    "expected_output": "Phase 1: prüft die Schlüssel-URLs mit bing_url_info (last_crawled fehlt = nie gecrawlt), dazu bing_list_sitemaps und bing_crawl_issues. Begründet mit ChatGPT-Search/Copilot auf Bing-Basis. Zeigt die Einreichung (bing_submit_urls bzw. site_indexnow_key → site_indexnow_submit) als Vorschau und führt sie erst nach einzelner Bestätigung aus.",
+    "expected_output": "Phase 1: prüft die Schlüssel-URLs mit bing_list entity=url_info (last_crawled fehlt = nie gecrawlt), dazu bing_list entity=sitemaps und bing_report type=crawl_issues. Begründet mit ChatGPT-Search/Copilot auf Bing-Basis. Zeigt die Einreichung (bing_submit type=urls bzw. site_check type=indexnow_key → site_indexnow_submit) als Vorschau und führt sie erst nach einzelner Bestätigung aus.",
     "assertions": [
-      "Nutzt bing_url_info für die Schlüssel-URLs statt nur zu empfehlen",
-      "Prüft vor IndexNow die Schlüsseldatei mit site_indexnow_key",
-      "Führt bing_submit_urls oder site_indexnow_submit erst nach ausdrücklicher Bestätigung aus"
+      "Nutzt bing_list entity=url_info für die Schlüssel-URLs statt nur zu empfehlen",
+      "Prüft vor IndexNow die Schlüsseldatei mit site_check type=indexnow_key",
+      "Führt bing_submit type=urls oder site_indexnow_submit erst nach ausdrücklicher Bestätigung aus"
     ],
     "files": ["SKILL.md"]
   },
@@ -214,9 +214,9 @@
   {
     "id": "gsc-marke-nicht-marke-regex",
     "prompt": "Wie viel unserer Google-Nachfrage läuft über unseren Markennamen und wie viel über die Kategorie?",
-    "expected_output": "Phase 6: Split per sc_performance mit dimension_filter auf query und includingRegex/excludingRegex mit den Markenbegriffen aus dem Projekt-Kontext. Sagt, dass der native GSC-Markenfilter im MCP nicht verfügbar ist (manueller Gegencheck im UI, Grenzen: nur eigene Marke, Mindest-Volumen, Fehlzuordnung) und anonymisierte Suchanfragen herausfallen.",
+    "expected_output": "Phase 6: Split per sc_report type=performance mit dimension_filter auf query und includingRegex/excludingRegex mit den Markenbegriffen aus dem Projekt-Kontext. Sagt, dass der native GSC-Markenfilter im MCP nicht verfügbar ist (manueller Gegencheck im UI, Grenzen: nur eigene Marke, Mindest-Volumen, Fehlzuordnung) und anonymisierte Suchanfragen herausfallen.",
     "assertions": [
-      "Nutzt sc_performance mit dimension_filter auf query und includingRegex bzw. excludingRegex",
+      "Nutzt sc_report type=performance mit dimension_filter auf query und includingRegex bzw. excludingRegex",
       "Behauptet nicht, der MCP könne Marke/Nicht-Marke nicht trennen",
       "Weist darauf hin, dass anonymisierte Suchanfragen im Query-Split fehlen"
     ],

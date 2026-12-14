@@ -10,7 +10,7 @@ Google matcht alle Positiv-Keywords inkl. **Close-Variants**: Tippfehler, Singul
 
 ## n-gram-Analyse (der Profi-Schritt)
 Einzelne Suchbegriffe durchklicken skaliert nicht. Stattdessen nach **Tokens** gruppieren:
-1. Aus `ads_search_terms` die Begriffe + Spend + Conversions ziehen (großzügiges Limit, ganzes Analysefenster).
+1. Aus `ads_report type=search_terms` die Begriffe + Spend + Conversions ziehen (großzügiges Limit, ganzes Analysefenster).
 2. Begriffe in Tokens / Bigramme zerlegen (z. B. „kostenlose excel vorlage” → „kostenlos”, „excel”, „vorlage”, „excel vorlage”).
 3. Spend und Conversions **pro Token** aggregieren.
 4. Tokens mit **viel Spend, ~0 Conversions** = systematische Lecks (z. B. „kostenlos”, „gratis”, „job”, „gebraucht”, „selber machen”, „pdf”).
@@ -21,7 +21,7 @@ Das findet Muster, die einzeln unter dem Radar bleiben, und zeigt, ob ein **Wort
 |---|---|---|
 | **Ad Group** | nur diese Ad Group | Begriff soll in anderer Ad Group laufen (Steuerung zwischen Gruppen) |
 | **Kampagne** | ganze Kampagne | kampagnenspezifisch irrelevant |
-| **Shared Negative List** (`ads_manage_shared_negative_list`) | auf viele Kampagnen anwendbar | Konto-weite Universal-Negatives (Jobs, gratis, Konkurrenz-Marken, Erwachsenen-Begriffe) |
+| **Shared Negative List** (`ads_list entity=shared_negative_lists / ads_add_negative_keywords mode=shared_list`) | auf viele Kampagnen anwendbar | Konto-weite Universal-Negatives (Jobs, gratis, Konkurrenz-Marken, Erwachsenen-Begriffe) |
 
 Faustregel: **universelle Müll-Begriffe → Shared List** (einmal pflegen, überall wirken); **Steuerung zwischen Ad Groups → Ad-Group-Ebene**.
 
@@ -33,7 +33,7 @@ Faustregel: **universelle Müll-Begriffe → Shared List** (einmal pflegen, übe
 - **Single-Word-Broad-Negatives sind gefährlich:** `frei` würde auch „Freiberufler”, „Freizeit” wegschneiden. Vor breiten Single-Word-Negatives prüfen, was sie sonst noch blockieren.
 
 ## Konflikte (Negative blockiert aktives Keyword)
-Ein zu breites Negative kann ein **aktives, bezahltes Keyword** aushebeln (das Keyword bekommt keine Impressionen mehr). Vor jedem Bulk-Ausschluss gegen die aktive Keyword-Liste (`ads_list_keywords`; Zeilen mit `negative=true` sind Ad-Group-Negatives und zählen nicht dazu; bei `{result, warning}` ist die Liste abgeschnitten — pro Kampagne/Ad Group nachladen) prüfen — ein Negative, das ein Performer-Keyword killt, ist schlimmer als der ausgeschlossene Müll. Bestehende Konflikte via `ads_list_negative_keywords` aufdecken.
+Ein zu breites Negative kann ein **aktives, bezahltes Keyword** aushebeln (das Keyword bekommt keine Impressionen mehr). Vor jedem Bulk-Ausschluss gegen die aktive Keyword-Liste (`ads_list entity=keywords`; Zeilen mit `negative=true` sind Ad-Group-Negatives und zählen nicht dazu; bei `{result, warning}` ist die Liste abgeschnitten — pro Kampagne/Ad Group nachladen) prüfen — ein Negative, das ein Performer-Keyword killt, ist schlimmer als der ausgeschlossene Müll. Bestehende Konflikte via `ads_list entity=negative_keywords` aufdecken.
 
 ## Brand vs. Non-Brand trennen
 Brand-Suchbegriffe (eigener Markenname) haben hohe CTR, niedrigen CPC, hohen ROAS — sie **blähen jeden Blended-Wert auf**. Ein Konto kann „profitabel” aussehen, während das Non-Brand-Geschäft Geld verliert. Immer getrennt auswerten:
@@ -49,4 +49,4 @@ Der Suchbegriff-Bericht zeigt aus Datenschutzgründen **nicht alle** Begriffe (L
 2. Pro Kandidat **Ebene** (Ad Group / Kampagne / Shared List) und **Match-Type** festlegen.
 3. **Konfliktprüfung** gegen aktive Keywords.
 4. **Dry-Run zeigen:** Begriffe + Ebene + Match-Type + geschätzter eingesparter Spend.
-5. Erst nach ausdrücklicher Bestätigung ausführen (`ads_bulk_add_negative_keywords` / `ads_manage_shared_negative_list`).
+5. Erst nach ausdrücklicher Bestätigung ausführen (`ads_add_negative_keywords mode=bulk` / `ads_list entity=shared_negative_lists / ads_add_negative_keywords mode=shared_list`).

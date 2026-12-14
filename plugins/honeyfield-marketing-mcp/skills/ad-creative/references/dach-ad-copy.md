@@ -195,13 +195,13 @@ Deutsch bildet lange Komposita. Im 30-Zeichen-Limit ist oft kein Platz mehr für
 
 ### DKI-Fallstrick
 
-DKI kann das 30er-Limit sprengen — Prüf-Mechanik (Fallback ≤ 30, längste Keyword-Ersetzung via `ads_list_keywords`): `rsa-mechanik.md`, Validierungs-Routine. DKI nie blind einsetzen.
+DKI kann das 30er-Limit sprengen — Prüf-Mechanik (Fallback ≤ 30, längste Keyword-Ersetzung via `ads_list entity=keywords`): `rsa-mechanik.md`, Validierungs-Routine. DKI nie blind einsetzen.
 
 ---
 
 ## 6. Angle-Kategorien (Fallback-Heuristik)
 
-> **Nachrangig zur Datenfundierung.** Primär: Angles aus echten Konto-Daten (`ads_search_terms`, `ads_ad_performance`, `ads_keyword_performance`). Fallback nur wenn keine Konto-Daten verfügbar — dann aus `projekt-kontext` ableiten und als **Heuristik** kennzeichnen.
+> **Nachrangig zur Datenfundierung.** Primär: Angles aus echten Konto-Daten (`ads_report type=search_terms`, `ads_report type=ad`, `ads_report type=keyword`). Fallback nur wenn keine Konto-Daten verfügbar — dann aus `projekt-kontext` ableiten und als **Heuristik** kennzeichnen.
 
 | Angle | Kernfrage | Beispiel-Headline |
 |---|---|---|

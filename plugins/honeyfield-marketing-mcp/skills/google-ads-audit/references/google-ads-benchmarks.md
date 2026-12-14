@@ -35,7 +35,7 @@ Frische Conversions tröpfeln nach. Beurteile CPA/ROAS auf einem **abgeschlossen
 
 ## Smart-Bidding-Conversion-Schwellen (Google-Werte)
 Smart Bidding braucht Datenvolumen, um stabil zu lernen. Google nennt eigene Werte:
-- **Bewertungszeitraum:** Performance nur in Zeiträumen mit mind. **30 Conversions** bewerten (tCPA / Maximize Conversions), mind. **50** bei tROAS. Volumen je Kampagne via `ads_conversion_performance` prüfen; reicht der Monat nicht, längeres Fenster wählen.
+- **Bewertungszeitraum:** Performance nur in Zeiträumen mit mind. **30 Conversions** bewerten (tCPA / Maximize Conversions), mind. **50** bei tROAS. Volumen je Kampagne via `ads_report type=conversion` prüfen; reicht der Monat nicht, längeres Fenster wählen.
 - **Vor Value-Based Bidding** (tROAS / Maximize Conversion Value): Conversion-Werte seit „4 Wochen oder 3 Conversion-Zyklen (der längere Zeitraum)” erfassen. Werte erst seit Kurzem im Konto → noch kein tROAS.
 - Darunter: Smart Bidding rät eher → Optionen: Conversions zusammenlegen (Portfolio-Strategie über Kampagnen), eine höhere Conversion-Action in der Funnel-Stufe wählen (z. B. „Warenkorb” statt „Kauf”, wenn Käufe zu selten), oder einfacher steuern (Maximize Clicks / Manual mit Beobachtung), bis Volumen da ist.
 - Belege: https://support.google.com/google-ads/answer/7065882 · https://support.google.com/google-ads/answer/6268633
@@ -44,7 +44,7 @@ Smart Bidding braucht Datenvolumen, um stabil zu lernen. Google nennt eigene Wer
 - Status „Learning” lösen **nur** aus: neue oder reaktivierte Gebotsstrategie, Einstellungsänderung der Strategie, Änderung der Zusammensetzung (Kampagnen/Ad Groups/Keywords hinzufügen oder entfernen) und eine signifikante Änderung der Conversion-Ziele (z. B. Action primär ↔ sekundär umgestuft).
 - Budget-, Zielwert- (tCPA/tROAS) und Targeting-Änderungen lösen laut Google **nie** „Learning” aus. Große Budget-Sprünge können trotzdem kurz Volatilität bringen — das ist kein „Learning”.
 - Der Status dauert **höchstens 7 Tage**. Danach bleibt nur Schwankung durch Conversion-Lag (s. Attributions-Lag) als Vorbehalt.
-- Im Audit: via `ads_change_history` prüfen, ob jüngst ein echter Auslöser lag; in der Learning-Zeit nicht hart beurteilen.
+- Im Audit: via `ads_report type=change_history` prüfen, ob jüngst ein echter Auslöser lag; in der Learning-Zeit nicht hart beurteilen.
 - Beleg: https://support.google.com/google-ads/answer/13020501
 
 ## Impression-Share-Diagnose-Matrix (Phase 5)
@@ -78,5 +78,5 @@ Niedriger QS → höherer CPC für dieselbe Position. **Aber:** QS nie als „Sc
   - Für **ungepinnte** Anzeigen gilt: höhere Ad Strength = bessere Ergebnisse → „Excellent” anstreben (https://adalysis.com/blog/google-ads-data-study-does-a-higher-ad-strength-improve-your-performance/).
   - Der Conversion-Vorteil schwächer bewerteter Anzeigen kommt vor allem vom **Pinning** (Beobachtungsdaten). Gegenbefund Optmyzr: Mit Pinning sinkt die Conversion-Rate; Pinning ist eine Kreativ-/Marken-Entscheidung (https://www.optmyzr.com/blog/google-ad-strength-study/).
   - Google empfiehlt mind. **2 RSAs mit Ad Strength „Good” oder „Excellent” pro Ad Group** (https://support.google.com/google-ads/answer/7684791).
-  - **Tool-Grenze:** `ads_list_ads` liefert keine RSA-Ad-Strength (nur PMax-Asset-Gruppen via `ads_list_asset_groups`). Wert im Ads-UI prüfen; Befund-Stufe: beratend.
+  - **Tool-Grenze:** `ads_list entity=ads` liefert keine RSA-Ad-Strength (nur PMax-Asset-Gruppen via `ads_list entity=asset_groups`). Wert im Ads-UI prüfen; Befund-Stufe: beratend.
 - **Optimization Score** (0–100 %) ist Googles **Hebel-Liste**, kein Konto-Qualitäts-Maß. Viele Empfehlungen sind Google-günstig (Budget rauf, Broad Match, Auto-Apply). 100 % „Optimierung” ≠ besseres Konto. Jede Empfehlung gegen die Audit-Befunde spiegeln (Phase 7).

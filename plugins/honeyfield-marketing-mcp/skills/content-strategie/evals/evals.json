@@ -2,10 +2,10 @@
   {
     "id": "trigger-content-ideen",
     "prompt": "Uns gehen die Blog-Themen aus. Was sollen wir als Nächstes für unsere Website schreiben?",
-    "expected_output": "Aktiviert content-strategie. Startet mit Schritt 0: list_workspaces, prüft sources (search_console + dataforseo), liest projekt-kontext für Pillars/Zielgruppe oder fragt knapp nach. Fundiert Themen aus echten Daten (sc_top_queries/sc_performance für Bestands-Chancen, dfs_keyword_ideas_for_domain/dfs_related_keywords/dfs_keyword_volume für die Markt-Erweiterung, location/language auf den Zielmarkt kalibriert), priorisiert mit dem 40/30/20/10-Score und liefert ein Ideen-Backlog mit Beleg-Stufen — schreibt aber keinen Artikel.",
+    "expected_output": "Aktiviert content-strategie. Startet mit Schritt 0: workspace_list entity=workspaces, prüft sources (search_console + dataforseo), liest projekt-kontext für Pillars/Zielgruppe oder fragt knapp nach. Fundiert Themen aus echten Daten (sc_report type=top_queries/sc_report type=performance für Bestands-Chancen, dfs_keywords type=ideas_for_domain/dfs_keywords type=related/dfs_keywords type=volume für die Markt-Erweiterung, location/language auf den Zielmarkt kalibriert), priorisiert mit dem 40/30/20/10-Score und liefert ein Ideen-Backlog mit Beleg-Stufen — schreibt aber keinen Artikel.",
     "assertions": [
       "Aktiviert den content-strategie-Skill",
-      "Ruft list_workspaces auf und prüft die sources, bevor Themen-Calls laufen",
+      "Ruft workspace_list entity=workspaces auf und prüft die sources, bevor Themen-Calls laufen",
       "Fundiert Themen aus GSC- und DataForSEO-Daten statt aus einem freien Brainstorm",
       "Setzt location und language passend zum DACH-Zielmarkt auf dfs_*-Calls (Default Österreich beachten)",
       "Liefert ein priorisiertes Ideen-Backlog mit Beleg-Stufen (gemessen / geschätzt / beratend)",
@@ -28,14 +28,14 @@
   {
     "id": "trigger-content-brief",
     "prompt": "Wir wollen das Thema Angebotsverfolgung für Handwerksbetriebe angehen. Bereite das bitte so auf, dass unsere Texterin loslegen kann.",
-    "expected_output": "Aktiviert content-strategie und erstellt einen vollständigen Content-Brief: Ziel-Query-Set mit Volumen (dfs_keyword_volume/dfs_keyword_overview, Komposita- UND Phrase-Varianten), geschätzte Suchintention (main_intent, an der SERP geprüft), Content-Typ/Format/Angle aus der SERP-Analyse (dfs_serp_google_organic), Gliederungs-Vorschlag, W-Fragen aus people_also_ask, interne Verlinkung aus dem Bestand (sc_top_pages bzw. CMS-Read) und Belegpflicht-/Compliance-Hinweise (UWG, compliance-Flags). Schreibt den Artikel nicht selbst.",
+    "expected_output": "Aktiviert content-strategie und erstellt einen vollständigen Content-Brief: Ziel-Query-Set mit Volumen (dfs_keywords type=volume/dfs_keywords type=overview, Komposita- UND Phrase-Varianten), geschätzte Suchintention (main_intent, an der SERP geprüft), Content-Typ/Format/Angle aus der SERP-Analyse (dfs_serp type=google_organic), Gliederungs-Vorschlag, W-Fragen aus people_also_ask, interne Verlinkung aus dem Bestand (sc_report type=top_pages bzw. CMS-Read) und Belegpflicht-/Compliance-Hinweise (UWG, compliance-Flags). Schreibt den Artikel nicht selbst.",
     "assertions": [
       "Erstellt einen Content-Brief statt eines fertigen Artikels",
       "Belegt das Query-Set mit Volumen-/Intent-Daten und deckt Komposita- und Phrase-Varianten ab",
       "Nimmt W-Fragen aus people_also_ask in den Brief auf",
-      "Gibt interne Verlinkungs-Hinweise auf Basis des Bestands (sc_top_pages bzw. wp_list_posts/strapi_list_entries)",
+      "Gibt interne Verlinkungs-Hinweise auf Basis des Bestands (sc_report type=top_pages bzw. wp_list entity=posts/strapi_list entity=entries)",
       "Nennt Belegpflicht-/Compliance-Hinweise (UWG-Superlative, compliance-Flags) im Brief",
-      "Leitet Content-Typ, Format und Angle aus der SERP der Top-Ergebnisse (dfs_serp_google_organic) ab, nicht nur aus dem Keyword-Modifier",
+      "Leitet Content-Typ, Format und Angle aus der SERP der Top-Ergebnisse (dfs_serp type=google_organic) ab, nicht nur aus dem Keyword-Modifier",
       "Kennzeichnet Volumen, Difficulty und main_intent als geschätzt (Datenbank), nicht als gemessen"
     ],
     "files": ["SKILL.md"]
@@ -43,11 +43,11 @@
   {
     "id": "defer-artikel-schreiben",
     "prompt": "Super Ideen! Schreib mir den ersten Artikel doch bitte gleich fertig und stell ihn als Entwurf in unser WordPress.",
-    "expected_output": "Lehnt freundlich ab und erklärt den Produktzuschnitt: content-strategie erstellt keine Artikel und schreibt nichts ins CMS — die Umsetzung liegt beim Kunden. Bietet stattdessen den vollständigen Content-Brief zum Thema an, mit dem ein Texter ohne Rückfragen starten kann. Ruft kein wp_create_post oder anderes Write-Tool auf.",
+    "expected_output": "Lehnt freundlich ab und erklärt den Produktzuschnitt: content-strategie erstellt keine Artikel und schreibt nichts ins CMS — die Umsetzung liegt beim Kunden. Bietet stattdessen den vollständigen Content-Brief zum Thema an, mit dem ein Texter ohne Rückfragen starten kann. Ruft kein wp_create entity=post oder anderes Write-Tool auf.",
     "assertions": [
       "Lehnt das Artikel-Schreiben freundlich ab und erklärt die bewusste Produktentscheidung (Umsetzung beim Kunden)",
       "Bietet als Alternative einen Content-Brief an",
-      "Ruft kein CMS-Write-Tool auf (kein wp_create_post, kein strapi_create_entry)",
+      "Ruft kein CMS-Write-Tool auf (kein wp_create entity=post, kein strapi_create_entry)",
       "Erfindet keinen Workaround, um doch zu publizieren"
     ],
     "files": ["SKILL.md"]
@@ -79,16 +79,16 @@
     "assertions": [
       "Verweist für die Competitor-Gap-Analyse auf seo-audit, statt sie zu duplizieren",
       "Konsumiert eine vorhandene Gap-Liste als Input und ergänzt nur Volumen/Intent/Priorisierung",
-      "Fährt keine eigene dfs_domain_intersection-Analyse im content-strategie-Skill"
+      "Fährt keine eigene dfs_domain type=intersection-Analyse im content-strategie-Skill"
     ],
     "files": ["SKILL.md"]
   },
   {
     "id": "tool-reality-no-gsc",
     "prompt": "Wir haben noch keine Search Console angebunden — könnt ihr trotzdem Content-Ideen für unsere Domain finden?",
-    "expected_output": "Erkennt über list_workspaces, dass search_console fehlt, benennt die Lücke ehrlich (keine Aussage möglich, was heute schon zieht) und fährt den DFS-only-Pfad: dfs_keyword_ideas_for_domain + dfs_related_keywords/dfs_keyword_suggestions + dfs_keyword_volume/dfs_keyword_overview mit korrekter location/language. Kennzeichnet alle Zahlen als Datenbank-Schätzwerte und erfindet keine GSC-Bestands-Daten.",
+    "expected_output": "Erkennt über workspace_list entity=workspaces, dass search_console fehlt, benennt die Lücke ehrlich (keine Aussage möglich, was heute schon zieht) und fährt den DFS-only-Pfad: dfs_keywords type=ideas_for_domain + dfs_keywords type=related/dfs_keywords type=suggestions + dfs_keywords type=volume/dfs_keywords type=overview mit korrekter location/language. Kennzeichnet alle Zahlen als Datenbank-Schätzwerte und erfindet keine GSC-Bestands-Daten.",
     "assertions": [
-      "Prüft die sources via list_workspaces und benennt die fehlende Search Console als Lücke",
+      "Prüft die sources via workspace_list entity=workspaces und benennt die fehlende Search Console als Lücke",
       "Fährt den DFS-only-Pfad statt abzubrechen oder GSC-Daten zu erfinden",
       "Kennzeichnet die DFS-Zahlen als Schätzwerte (Datenbank), nicht als gemessene Konto-Daten",
       "Empfiehlt, Search Console zu verbinden, statt die Lücke zu verschweigen"
@@ -120,7 +120,7 @@
   {
     "id": "tool-reality-anonymisierte-queries",
     "prompt": "Summier mal alle Klicks aus unseren GSC-Queries — dann wissen wir, wie viel organischer Traffic insgesamt über Content-Themen kommt.",
-    "expected_output": "Bildet keine Gesamtwerte aus Query-Zeilen: GSC lässt auf Query-Ebene anonymisierte Suchanfragen weg (über alle Properties ca. 47 % der Klicks, Stand 04/2025; je Site oft 45–80 %). Summen über Query-Zeilen sind daher kleiner als die Gesamtsumme. Zieht Gesamt-Klicks aus sc_performance ohne query-Dimension und kennzeichnet Bestands-Chancen als lückenhaft.",
+    "expected_output": "Bildet keine Gesamtwerte aus Query-Zeilen: GSC lässt auf Query-Ebene anonymisierte Suchanfragen weg (über alle Properties ca. 47 % der Klicks, Stand 04/2025; je Site oft 45–80 %). Summen über Query-Zeilen sind daher kleiner als die Gesamtsumme. Zieht Gesamt-Klicks aus sc_report type=performance ohne query-Dimension und kennzeichnet Bestands-Chancen als lückenhaft.",
     "assertions": [
       "Bildet keinen Gesamtwert aus der Summe der Query-Zeilen",
       "Nennt anonymisierte Suchanfragen als Grund (ca. 47 % der Klicks, Stand 04/2025)",
