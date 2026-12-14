@@ -26,13 +26,13 @@ Konsequenzen für den Audit:
 | Perplexity | eigener Crawler + Google | Standard-SEO + eigener Index |
 | Google AI Overviews | Google-Index | klassisches SEO trägt direkt |
 
-Prüf-Schritt: Steht die Site in **Bing**? `dfs_serp_bing_organic(keyword="site:domain.at")` ist der saubere, deterministische Check (kein Captcha-Risiko). Ohne DataForSEO-Zugang: `curl "https://www.bing.com/search?q=site:domain.at"` ist meist Captcha-geblockt → scriptbarer Fallback `curl "https://html.duckduckgo.com/html/?q=site:domain.at"` (Bing-backed) oder manueller Bing-Check. Wenn nur GSC eingereicht wurde → High-Impact-Fix für ChatGPT/Copilot-Sichtbarkeit.
+Prüf-Schritt: Steht die Site in **Bing**? `dfs_serp(type=bing_organic, keyword="site:domain.at")` ist der saubere, deterministische Check (kein Captcha-Risiko). Ohne DataForSEO-Zugang: `curl "https://www.bing.com/search?q=site:domain.at"` ist meist Captcha-geblockt → scriptbarer Fallback `curl "https://html.duckduckgo.com/html/?q=site:domain.at"` (Bing-backed) oder manueller Bing-Check. Wenn nur GSC eingereicht wurde → High-Impact-Fix für ChatGPT/Copilot-Sichtbarkeit.
 
 ## KI-Bot-Liste + robots.txt-Nuancen
 
 Relevante User-Agents: `GPTBot`, `ChatGPT-User`, `OAI-SearchBot`, `OAI-AdsBot` (OpenAI), `ClaudeBot`, `Claude-SearchBot`, `Claude-User`, `Claude-Agent`, `anthropic-ai` (Anthropic), `PerplexityBot`, `Perplexity-User`, `Google-Extended` (Gemini-Training-Opt-out), `Bingbot`. Belege: https://developers.openai.com/docs/gptbot · https://support.claude.com/en/articles/8896518 · https://docs.perplexity.ai/docs/resources/perplexity-crawlers
 
-**Abdeckung `site_crawler_check`** (16 Bots): Googlebot, Bingbot, Applebot · OAI-SearchBot, PerplexityBot, Claude-SearchBot · ChatGPT-User, Claude-User, Perplexity-User · GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, CCBot, Bytespider, Meta-ExternalAgent. **Nicht abgedeckt:** `OAI-AdsBot`, `Claude-Agent`, `anthropic-ai`, AIPREF → manuell prüfen (robots.txt lesen, z. B. `curl <domain>/robots.txt` bzw. WebFetch).
+**Abdeckung `site_check type=crawler`** (16 Bots): Googlebot, Bingbot, Applebot · OAI-SearchBot, PerplexityBot, Claude-SearchBot · ChatGPT-User, Claude-User, Perplexity-User · GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, CCBot, Bytespider, Meta-ExternalAgent. **Nicht abgedeckt:** `OAI-AdsBot`, `Claude-Agent`, `anthropic-ai`, AIPREF → manuell prüfen (robots.txt lesen, z. B. `curl <domain>/robots.txt` bzw. WebFetch).
 
 - **GPTBot** = Training UND Search zugleich, nicht trennbar → Blocken kostet Citations.
 - **OAI-SearchBot / ChatGPT-User** = Live-/Search-Fetch → niemals blocken, wenn man zitiert werden will.
@@ -41,10 +41,10 @@ Relevante User-Agents: `GPTBot`, `ChatGPT-User`, `OAI-SearchBot`, `OAI-AdsBot` (
 - **`Perplexity-User`** = Abruf im Nutzerauftrag; ignoriert robots.txt laut Perplexity meist („generally ignores robots.txt rules”) → eine robots.txt-Sperre nur dafür ist keine wirksame Sperre.
 - **CCBot** (Common Crawl) = nur Training, **keine** Citations → kann gefahrlos geblockt werden (die einzige sichere „Content-Diebstahl”-Antwort).
 - **Google-Extended** blockt nur Gemini-Training, nicht die Google-Suche/AIO.
-- **AIO/AI-Mode-Opt-out = Snippet-Steuerung:** `nosnippet`, `max-snippet`, `data-nosnippet` und `noindex` sind laut Google die Controls für die Nutzung in AI Overviews/AI Mode (https://developers.google.com/search/docs/appearance/ai-features). Ungewollt gesetzt → kritischer Blocker; `site_crawler_check` liefert Meta-Robots (`robots`/`googlebot`) und X-Robots-Tag nur der Startseite, `data-nosnippet` steht nur im Roh-HTML.
-- **AIPREF (ab Anfang 2027):** Google will das AIPREF-Signal `user-agent: __usage_ai-training` als Trainings-Opt-out unterstützen (https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers). `site_crawler_check` wertet es nicht aus (nur Content Signals) → bei Bedarf robots.txt manuell lesen.
+- **AIO/AI-Mode-Opt-out = Snippet-Steuerung:** `nosnippet`, `max-snippet`, `data-nosnippet` und `noindex` sind laut Google die Controls für die Nutzung in AI Overviews/AI Mode (https://developers.google.com/search/docs/appearance/ai-features). Ungewollt gesetzt → kritischer Blocker; `site_check type=crawler` liefert Meta-Robots (`robots`/`googlebot`) und X-Robots-Tag nur der Startseite, `data-nosnippet` steht nur im Roh-HTML.
+- **AIPREF (ab Anfang 2027):** Google will das AIPREF-Signal `user-agent: __usage_ai-training` als Trainings-Opt-out unterstützen (https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers). `site_check type=crawler` wertet es nicht aus (nur Content Signals) → bei Bedarf robots.txt manuell lesen.
 
-Bot-Status-Test: `site_crawler_check` mit `check_live=true` (Startseite, beide Plattformen). In Claude Code für weitere URLs je Bot-UA abrufen, z. B.
+Bot-Status-Test: `site_check type=crawler` mit `check_live=true` (Startseite, beide Plattformen). In Claude Code für weitere URLs je Bot-UA abrufen, z. B.
 `curl -sIL -A "OAI-SearchBot/1.0 (+https://openai.com/searchbot)" <url>` → 200 (gut) vs. 403/Cloudflare-Block vs. Soft-404 (Status 200 auf leerer Seite). UA ist spoofbar, und Cloudflare & Co. verifizieren echte Bots über IP-Bereiche: ein 403 auf unseren Testabruf beweist keine Sperre des echten Bots (nur Indiz, robots.txt ist verlässlich); für die Auswertung fremder Server-Logs müsste man die Source-IP gegen die publizierten Ranges der Anbieter prüfen. Anthropic veröffentlicht seine IPs unter `claude.com/crawling/bots.json` und empfiehlt trotzdem robots.txt statt IP-Blocking (https://support.claude.com/en/articles/8896518); Perplexity veröffentlicht IP-JSONs je Bot.
 
 ## Princeton-GEO-Hebel (Fix-Priorisierung)
@@ -100,4 +100,4 @@ Pass/Fail pro Schlüsselseite — kann eine Passage als Antwort herausgelöst we
 
 ## Google AI Overview via DataForSEO
 
-`dfs_serp_google_organic` liefert den `ai_overview`-Block jetzt direkt mit: `{present: bool, sources: [{title, url, domain}]}`. Intern läuft der Call mit `load_async_ai_overview: true` — ohne dieses Flag fehlen asynchron nachgeladene Overviews (false „nicht präsent”); das Tool setzt es bereits, kein separater Folge-Call durch den Skill nötig. `present: false` heißt: keine AI Overview für diese Query in diesem Markt/Moment — vor dem Befund Query-Formulierung und Markt (`location`/`language`) gegenprüfen, nicht vorschnell als „Site fehlt” werten. ~$0,0035/Call (advanced-Endpoint), keine Zusatz-Subscription nötig.
+`dfs_serp type=google_organic` liefert den `ai_overview`-Block jetzt direkt mit: `{present: bool, sources: [{title, url, domain}]}`. Intern läuft der Call mit `load_async_ai_overview: true` — ohne dieses Flag fehlen asynchron nachgeladene Overviews (false „nicht präsent”); das Tool setzt es bereits, kein separater Folge-Call durch den Skill nötig. `present: false` heißt: keine AI Overview für diese Query in diesem Markt/Moment — vor dem Befund Query-Formulierung und Markt (`location`/`language`) gegenprüfen, nicht vorschnell als „Site fehlt” werten. ~$0,0035/Call (advanced-Endpoint), keine Zusatz-Subscription nötig.

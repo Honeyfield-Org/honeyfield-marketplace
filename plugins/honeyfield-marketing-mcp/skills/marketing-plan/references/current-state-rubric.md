@@ -28,7 +28,7 @@ Herzstück von Phase 1 des `marketing-plan`-Skills. Sie macht den Ist-Zustand ei
 - 4 = Conversions feuern konsistent, GA4 und Ads plausibel deckungsgleich, Micro und Macro getrennt.
 - 5 = Sauberes Setup: Macro-Conversions mit Wert, konsistent über GA4 + Ads, dedupliziert, primär/sekundär korrekt.
 
-**Beleg:** `ads_conversion_performance` (feuern die Conversion-Aktionen, Counts > 0 je Aktion?) + `ga4_conversions` (Conversion-/Key-Event-Counts > 0 und plausibel?). Zählwert: Anzahl aktiver, feuernder Conversion-Aktionen und ob beide Quellen dieselbe Größenordnung zeigen. Beleg-Stufe: **gemessen**.
+**Beleg:** `ads_report type=conversion` (feuern die Conversion-Aktionen, Counts > 0 je Aktion?) + `ga4_report type=conversions` (Conversion-/Key-Event-Counts > 0 und plausibel?). Zählwert: Anzahl aktiver, feuernder Conversion-Aktionen und ob beide Quellen dieselbe Größenordnung zeigen. Beleg-Stufe: **gemessen**.
 
 **Fallback wenn Quelle fehlt:** Weder `google_ads` noch `ga4` verbunden → Dimension als **Lücke** benennen (Gate „unbekannt”), NICHT auf beratend degradieren — ohne funktionierendes Gate tragen alle Effizienz-Dimensionen den Tracking-Vorbehalt. Nur eine der beiden Quellen verbunden → damit scoren, die Deckungsgleich-Kriterien entfallen (Score dann max. 3).
 
@@ -48,11 +48,11 @@ Herzstück von Phase 1 des `marketing-plan`-Skills. Sie macht den Ist-Zustand ei
 - 4 = Mehrere relevante Nicht-Marken-Keywords auf Seite 1, spürbarer organischer Nicht-Marken-Traffic, thematische Cluster erkennbar.
 - 5 = Organik ist ein tragender Kanal: breite Seite-1-Abdeckung der Money-Keywords, stabil wachsende Klicks, klare Themen-Cluster.
 
-**Beleg:** `sc_performance` (organische Klicks/Impressionen, Marken- vs. Nicht-Marken-Split, durchschnittliche Position) + `dfs_keyword_rankings` (für wie viele Keywords rankt die Domain, wie viele davon in Top 10). Zählwert: Anteil Nicht-Marken-Klicks + Anzahl Keywords in Top 10. Beleg-Stufe: **gemessen**.
+**Beleg:** `sc_report type=performance` (organische Klicks/Impressionen, Marken- vs. Nicht-Marken-Split, durchschnittliche Position) + `dfs_domain type=keyword_rankings` (für wie viele Keywords rankt die Domain, wie viele davon in Top 10). Zählwert: Anteil Nicht-Marken-Klicks + Anzahl Keywords in Top 10. Beleg-Stufe: **gemessen**.
 
-**Marken-Split ist eine Näherung.** Split per `sc_performance` mit `dimension_filter` auf `query` (Operator `includingRegex`/`excludingRegex`, Markenbegriffe aus `brand_begriffe`). GSC lässt auf Query-Ebene anonymisierte Suchanfragen weg (über alle Properties ca. 47 % der Klicks, Stand 04/2025; je Site oft 45–80 %, https://ahrefs.com/blog/gsc-anonymized-queries/). Den Anteil daher nur über die sichtbaren Queries rechnen und als Näherung kennzeichnen; Gesamt-Klicks aus `sc_performance` ohne `query`-Dimension ziehen — nie aus Query-Zeilen summieren.
+**Marken-Split ist eine Näherung.** Split per `sc_report type=performance` mit `dimension_filter` auf `query` (Operator `includingRegex`/`excludingRegex`, Markenbegriffe aus `brand_begriffe`). GSC lässt auf Query-Ebene anonymisierte Suchanfragen weg (über alle Properties ca. 47 % der Klicks, Stand 04/2025; je Site oft 45–80 %, https://ahrefs.com/blog/gsc-anonymized-queries/). Den Anteil daher nur über die sichtbaren Queries rechnen und als Näherung kennzeichnen; Gesamt-Klicks aus `sc_report type=performance` ohne `query`-Dimension ziehen — nie aus Query-Zeilen summieren.
 
-**Fallback wenn Quelle fehlt:** Keine `search_console`-Quelle → allein auf `dfs_keyword_rankings` stützen (extern gemessen, bleibt **gemessen**, ohne Marken-/Nicht-Marken-Split). Auch keine `dataforseo`-Quelle → Dimension als **Lücke** benennen.
+**Fallback wenn Quelle fehlt:** Keine `search_console`-Quelle → allein auf `dfs_domain type=keyword_rankings` stützen (extern gemessen, bleibt **gemessen**, ohne Marken-/Nicht-Marken-Split). Auch keine `dataforseo`-Quelle → Dimension als **Lücke** benennen.
 
 **Tiefe:** `seo-audit`.
 
@@ -70,7 +70,7 @@ Herzstück von Phase 1 des `marketing-plan`-Skills. Sie macht den Ist-Zustand ei
 - 4 = Ziel-CPA gehalten, Impression-Share-Verlust überwiegend Rang- statt Budget-bedingt, wenig offensichtlicher Streuverlust.
 - 5 = Effizienter Paid-Search-Motor: guter CPA, hoher Impression Share auf Money-Terms, Budget nicht durch Rank/Budget-Limit gedeckelt.
 
-**Beleg:** `ads_campaign_performance` (Spend, Conversions, CPC, CTR) + `ads_impression_share` (Search Impression Share + Budget-/Rank-Verlust). Zählwert: Conversions je Kampagne + CPA vs. Ziel-CPA + Impression Share inkl. Budget-/Rang-Verlust-Split. Fehlt ein Ziel-CPA im projekt-kontext, CPA am Ø-Kundenwert einordnen und das Fehlen als offene Entscheidung notieren. Beleg-Stufe: **gemessen**; bei Gate-Score ≤2 nur Volumen/Impression-Share bewerten, alle CPA-/Conversion-Aussagen tragen den **Tracking-Vorbehalt**.
+**Beleg:** `ads_report type=campaign` (Spend, Conversions, CPC, CTR) + `ads_report type=impression_share` (Search Impression Share + Budget-/Rank-Verlust). Zählwert: Conversions je Kampagne + CPA vs. Ziel-CPA + Impression Share inkl. Budget-/Rang-Verlust-Split. Fehlt ein Ziel-CPA im projekt-kontext, CPA am Ø-Kundenwert einordnen und das Fehlen als offene Entscheidung notieren. Beleg-Stufe: **gemessen**; bei Gate-Score ≤2 nur Volumen/Impression-Share bewerten, alle CPA-/Conversion-Aussagen tragen den **Tracking-Vorbehalt**.
 
 **Fallback wenn Quelle fehlt:** Keine `google_ads`-Quelle → **Lücke** benennen. Kein Paid-Search-Budget/-Ziel laut projekt-kontext → als **N/A** markieren (Score 0 ohne Wertung als Schwäche — spiegelt die Strategie, nicht ein Versäumnis).
 
@@ -90,7 +90,7 @@ Herzstück von Phase 1 des `marketing-plan`-Skills. Sie macht den Ist-Zustand ei
 - 4 = Mehrere Adsets/Zielgruppen getestet, Conversions kommen konsistent, Creatives werden iteriert.
 - 5 = Reifes Setup: klare Kampagnenstruktur, getestete Zielgruppen, konsistente Conversions, laufende Creative-Iteration.
 
-**Beleg:** `meta_campaign_performance` bzw. `linkedin_campaign_performance` (Spend, Impressionen, Klicks, Conversions). Zählwert: Anzahl aktiver Kampagnen mit Conversion-Ziel + ob Conversions ankommen. Ehrlich: Diese Daten liefern **kein ROAS/keine Frequency** — nicht auf ROAS scoren. Beleg-Stufe: **gemessen**; bei Gate-Score ≤2 oder nicht feuerndem Pixel tragen Conversion-Aussagen den **Tracking-Vorbehalt**.
+**Beleg:** `meta_report type=campaign` bzw. `linkedin_report type=campaign` (Spend, Impressionen, Klicks, Conversions). Zählwert: Anzahl aktiver Kampagnen mit Conversion-Ziel + ob Conversions ankommen. Ehrlich: Diese Daten liefern **kein ROAS/keine Frequency** — nicht auf ROAS scoren. Beleg-Stufe: **gemessen**; bei Gate-Score ≤2 oder nicht feuerndem Pixel tragen Conversion-Aussagen den **Tracking-Vorbehalt**.
 
 **Fallback wenn Quelle fehlt:** Weder `meta_ads` noch `linkedin_ads` verbunden → Dimension als **Lücke** benennen (nicht raten). Kein Social-Paid-Ziel laut projekt-kontext → **N/A** (Score 0 ohne Schwäche-Wertung).
 
@@ -110,9 +110,9 @@ Herzstück von Phase 1 des `marketing-plan`-Skills. Sie macht den Ist-Zustand ei
 - 4 = Breite Abdeckung der Kernthemen, mehrere Seiten mit stabilen Klicks, wenige große Lücken.
 - 5 = Content deckt das Themenfeld weitgehend ab, viele ziehende Seiten, nur kleine Rest-Gaps.
 
-**Beleg:** `sc_top_pages` (wie viele Seiten ziehen organische Klicks/Impressionen?) + `dfs_keyword_ideas_for_domain` (Themen-/Keyword-Bedarf vs. Bestand = grobe Gap-Menge). Zählwert: Anzahl Seiten mit nennenswerten Klicks im Verhältnis zur Größe des ungedeckten Themen-Bedarfs. Beleg-Stufe: **gemessen**.
+**Beleg:** `sc_report type=top_pages` (wie viele Seiten ziehen organische Klicks/Impressionen?) + `dfs_keywords type=ideas_for_domain` (Themen-/Keyword-Bedarf vs. Bestand = grobe Gap-Menge). Zählwert: Anzahl Seiten mit nennenswerten Klicks im Verhältnis zur Größe des ungedeckten Themen-Bedarfs. Beleg-Stufe: **gemessen**.
 
-**Fallback wenn Quelle fehlt:** Keine `search_console`-Quelle → Bestand grob über `dfs_keyword_ideas_for_domain` schätzen, aber als **beratend** kennzeichnen (kein Klick-Beleg für Ziehkraft). Auch keine `dataforseo`-Quelle → **Lücke** benennen.
+**Fallback wenn Quelle fehlt:** Keine `search_console`-Quelle → Bestand grob über `dfs_keywords type=ideas_for_domain` schätzen, aber als **beratend** kennzeichnen (kein Klick-Beleg für Ziehkraft). Auch keine `dataforseo`-Quelle → **Lücke** benennen.
 
 **Tiefe:** `content-strategie` (Themen-Backlog/Briefs); Competitor-Gap-Diagnose → `seo-audit`.
 
@@ -130,7 +130,7 @@ Herzstück von Phase 1 des `marketing-plan`-Skills. Sie macht den Ist-Zustand ei
 - 4 = Gut gepflegtes Profil, gute Local-Pack-Präsenz für Kern-Keywords, aktiver Bewertungsfluss.
 - 5 = Dominante lokale Präsenz: Top-Local-Pack für Money-Keywords, viele frische Bewertungen, vollständiges optimiertes Profil.
 
-**Beleg:** `gbp_performance` (Impressionen Maps/Suche, Anrufe, Website-Klicks, Routenanfragen) + `gbp_local_seo_audit` (Profil-Vollständigkeits-Score über Kategorien, Beschreibung, Öffnungszeiten, Attribute, Reviews, Fotos ≥3, Post ≤30 Tage — **kein NAP-/Citation-Abgleich**; Review-/Foto-/Post-Checks laufen unbewertet, wenn die v4-API nicht freigeschaltet ist). Zählwert: Vollständigkeits-Score + Aktions-Volumen (Anrufe + Website-Klicks + Routenanfragen). Beleg-Stufe: **gemessen**.
+**Beleg:** `gbp_report type=performance` (Impressionen Maps/Suche, Anrufe, Website-Klicks, Routenanfragen) + `gbp_report type=local_seo_audit` (Profil-Vollständigkeits-Score über Kategorien, Beschreibung, Öffnungszeiten, Attribute, Reviews, Fotos ≥3, Post ≤30 Tage — **kein NAP-/Citation-Abgleich**; Review-/Foto-/Post-Checks laufen unbewertet, wenn die v4-API nicht freigeschaltet ist). Zählwert: Vollständigkeits-Score + Aktions-Volumen (Anrufe + Website-Klicks + Routenanfragen). Beleg-Stufe: **gemessen**.
 
 **Fallback wenn Quelle fehlt:** Keine `business_profile`-Quelle → laut projekt-kontext prüfen, ob ein lokales Geschäft relevant ist: relevant → **Lücke** benennen (ein fehlendes/unverbundenes Profil ist selbst ein Befund); rein online/überregional → **N/A** ohne Schwäche-Wertung.
 
@@ -150,9 +150,9 @@ Herzstück von Phase 1 des `marketing-plan`-Skills. Sie macht den Ist-Zustand ei
 - 4 = Regelmäßig erwähnt und zitiert über mehrere Engines, spürbarer Share-of-Voice.
 - 5 = Feste Referenz im Themenfeld: hoher Share-of-Voice, häufig zitiert über ChatGPT/Perplexity/Gemini.
 
-**Beleg:** `dfs_llm_mentions_metrics` (Mentions je Engine, Gesamt-Citations, Share-of-Voice zu Kern-Prompts; ~$0.10/Call). Zählwert: Share-of-Voice + Zahl der Engines mit Erwähnung. Beleg-Stufe: **gemessen**.
+**Beleg:** `dfs_llm_visibility type=mentions_metrics` (Mentions je Engine, Gesamt-Citations, Share-of-Voice zu Kern-Prompts; ~$0.10/Call). Zählwert: Share-of-Voice + Zahl der Engines mit Erwähnung. Beleg-Stufe: **gemessen**.
 
-**Fallback wenn Quelle fehlt:** `dataforseo` nicht verbunden ODER `subscription_required` → auf `ga4_traffic_sources` degradieren (kommt Referral-Traffic von chatgpt.com/perplexity.ai etc.? = grobe Proxy) und als **beratend** kennzeichnen. Auch keine `ga4`-Quelle → **Lücke** benennen.
+**Fallback wenn Quelle fehlt:** `dataforseo` nicht verbunden ODER `subscription_required` → auf `ga4_report type=traffic_sources` degradieren (kommt Referral-Traffic von chatgpt.com/perplexity.ai etc.? = grobe Proxy) und als **beratend** kennzeichnen. Auch keine `ga4`-Quelle → **Lücke** benennen.
 
 **Tiefe:** `geo-audit`.
 
@@ -170,9 +170,9 @@ Herzstück von Phase 1 des `marketing-plan`-Skills. Sie macht den Ist-Zustand ei
 - 4 = Schnell, mobil sauber, gute Core Web Vitals, nur kleinere UX-Optimierungen offen.
 - 5 = Technisch exzellent: grüne Labor-Werte für LCP und CLS (INP nicht gemessen), schnelle mobile Erfahrung, keine auffälligen Reibungssignale.
 
-**Beleg:** `dfs_lighthouse_live` (Performance-/Accessibility-/SEO-Score, LCP und CLS im Labor; kein INP — Laborlauf ohne Interaktion, INP-Felddaten liefert der MCP nicht → beratend) + `clarity_get_insights` (Rage Clicks, Scroll Depth, Session-Signale). Zählwert: Lighthouse-Performance-Score + Präsenz auffälliger Clarity-Reibungssignale. Beleg-Stufe: **gemessen**.
+**Beleg:** `dfs_onpage type=lighthouse` (Performance-/Accessibility-/SEO-Score, LCP und CLS im Labor; kein INP — Laborlauf ohne Interaktion, INP-Felddaten liefert der MCP nicht → beratend) + `insights type=clarity` (Rage Clicks, Scroll Depth, Session-Signale). Zählwert: Lighthouse-Performance-Score + Präsenz auffälliger Clarity-Reibungssignale. Beleg-Stufe: **gemessen**.
 
-**Fallback wenn Quelle fehlt:** Keine `clarity`-Quelle → allein auf `dfs_lighthouse_live` stützen (bleibt **gemessen**, ohne Verhaltens-Signal). Keine `dataforseo`-Quelle und kein Clarity → **Lücke** benennen.
+**Fallback wenn Quelle fehlt:** Keine `clarity`-Quelle → allein auf `dfs_onpage type=lighthouse` stützen (bleibt **gemessen**, ohne Verhaltens-Signal). Keine `dataforseo`-Quelle und kein Clarity → **Lücke** benennen.
 
 **Tiefe:** `seo-audit` (technische Basis + Clarity-Reibung).
 
@@ -190,7 +190,7 @@ Herzstück von Phase 1 des `marketing-plan`-Skills. Sie macht den Ist-Zustand ei
 - 4 = Key Events feuern konsistent, GA4↔Ads verknüpft, Traffic sauber Quellen zugeordnet.
 - 5 = Vollständiges, sauberes Setup: Key Events mit Werten, Kanal-Verknüpfungen, konsistente Quellen-Attribution.
 
-**Beleg:** `ga4_list_key_events` (welche Key Events sind konfiguriert, feuern sie — Counts > 0?) + `ga4_traffic_sources` (werden die Kanäle inkl. Paid sauber als Quelle erfasst = Verzahnungs-Proxy). Zählwert: Anteil feuernder Key Events. Die GA4↔Ads-Verknüpfung ist ein Konfigurations-Signal; die Detail-Prüfung übernimmt `tracking-check`. Beleg-Stufe: **gemessen**.
+**Beleg:** `ga4_list entity=key_events` (welche Key Events sind konfiguriert, feuern sie — Counts > 0?) + `ga4_report type=traffic_sources` (werden die Kanäle inkl. Paid sauber als Quelle erfasst = Verzahnungs-Proxy). Zählwert: Anteil feuernder Key Events. Die GA4↔Ads-Verknüpfung ist ein Konfigurations-Signal; die Detail-Prüfung übernimmt `tracking-check`. Beleg-Stufe: **gemessen**.
 
 **Fallback wenn Quelle fehlt:** Keine `ga4`-Quelle → **Lücke** benennen. Ohne Analytics ist keine der gemessenen Dimensionen voll belastbar — diesen Vorbehalt oben im Plan spiegeln.
 

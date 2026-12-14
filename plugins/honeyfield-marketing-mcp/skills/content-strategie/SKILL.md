@@ -2,7 +2,7 @@
 name: content-strategie
 description: "Datenbasierte Content-Strategie für eine Kunden-Website, kalibriert auf den DACH-Markt (DE/AT/CH) — findet und priorisiert Themen aus echten Suchdaten (Search Console + DataForSEO) und liefert Content-Briefs für die Umsetzung durch den Kunden. Nutze diesen Skill bei: „Content-Ideen”, „was sollen wir schreiben”, „worüber sollen wir bloggen”, „Themen finden”, „Content-Plan”, „Content-Strategie”, „Redaktionsplan”, „Content-Gap”, „welche Artikel fehlen uns”, „lohnt sich Thema X”. Read-only: schreibt KEINE Artikel und published nichts — Deliverable sind ein priorisiertes Ideen-Backlog (Volumen, Suchintention, Funnel-Stufe, Begründung) und ein Content-Brief je Top-Idee (Query-Set, Gliederung, W-Fragen, interne Verlinkung, Belegpflicht-Hinweise); die Umsetzung liegt beim Kunden. Für Google-Ads-Anzeigentexte nutze `ad-creative`; für Ranking-Diagnose und Competitor-Content-Gap `seo-audit`; für KI-Sichtbarkeit `geo-audit`; fürs Reporting `wochenreport`."
 metadata:
-  version: 0.2.0
+  version: 0.3.0
 ---
 
 # Content-Strategie
@@ -22,31 +22,31 @@ Zwei Eigenschaften definieren diesen Skill:
 
 **Projekt-Kontext zuerst.** Liegt für dieses Projekt ein Projekt-Kontext vor — als **Projektwissen** in diesem Claude-Projekt oder als `projekt-kontext.md` im Arbeitsverzeichnis —, nutze ihn (Content-Pillars, Zielgruppe/ICP, Ziel-Keywords, USPs, Zielmarkt), bevor du fragst, und frage nur nach, was dort fehlt oder für diese Aufgabe spezifisch ist. Beachte gesetzte `compliance`-Flags als harte Leitplanke (z. B. `HealthClaims`/`HWG` → betroffene Themen nur mit zulässigen Claims briefen; „keine Superlative” → Angle-Wahl entsprechend). Fehlt der Kontext, biete an, ihn per `projekt-kontext` anzulegen, oder frage knapp: Domain, Zielmarkt (DE/AT/CH), Geschäftsziel, 3-5 Kern-Themen/Pillars.
 
-**Workspace + Datenquellen klären.** `list_workspaces` aufrufen, `sources` des Ziel-Workspace prüfen. Der Skill ist adaptiv:
+**Workspace + Datenquellen klären.** `workspace_list entity=workspaces` aufrufen, `sources` des Ziel-Workspace prüfen. Der Skill ist adaptiv:
 - `search_console` + `dataforseo` → voller Pfad (Bestands-Chancen + Markt-Erweiterung).
 - Nur `dataforseo` → DFS-only-Pfad: Themen aus Domain-/Seed-Ideen + Volumen; ohne GSC keine Aussage, was heute schon zieht — als Lücke benennen.
 - Nur `search_console` → GSC-only-Pfad: Chancen aus Bestands-Queries; Volumen/Difficulty fehlen — Priorisierung ohne Search-Potential-Zahlen kennzeichnen.
 - Keine von beiden → nur Heuristik aus `projekt-kontext`, klar als solche gekennzeichnet; keine Zahlen erfinden.
-- Optional `wordpress`/`strapi` (read): `wp_list_posts` / `strapi_list_entries` für den Bestands-Check — was existiert schon, damit kein Brief ein Duplikat anfordert.
+- Optional `wordpress`/`strapi` (read): `wp_list entity=posts` / `strapi_list entity=entries` für den Bestands-Check — was existiert schon, damit kein Brief ein Duplikat anfordert.
 
 **Markt kalibrieren (DE/AT/CH).** Setze auf JEDEM `dfs_*`-Call `location` + `language`: DE → `location="Germany"`, AT → `location="Austria"`, CH → `location="Switzerland"`, jeweils `language="de"`. Default ist Österreich/Deutsch — bei DE/CH-Kunde ohne Angabe ziehst du sonst falsche Volumina. CH: kein ß in Arbeitstiteln/Briefs („Strasse”), Helvetismen im Keyword-Mapping (Velo≠Fahrrad).
 
 ## Themen finden (fundieren, nicht erfinden)
 
 **1. Bestand & Chancen (GSC, gemessen).**
-- `sc_top_queries` / `sc_top_pages` → welche Themen heute Traffic tragen, wo die Domain schon Autorität hat.
-- `sc_performance` (`dimensions=["query","page"]`, `days=28`, hohes `limit`) → Chancen-Queries: Nachfrage mit Impressionen, aber schwacher Position oder ohne passende Seite = Thema vorhanden, Content fehlt oder trifft nicht. Als Themen-Input nutzen — die Ranking-Ursachen-Diagnose (warum Position X) bleibt bei `seo-audit`.
+- `sc_report type=top_queries` / `sc_report type=top_pages` → welche Themen heute Traffic tragen, wo die Domain schon Autorität hat.
+- `sc_report type=performance` (`dimensions=["query","page"]`, `days=28`, hohes `limit`) → Chancen-Queries: Nachfrage mit Impressionen, aber schwacher Position oder ohne passende Seite = Thema vorhanden, Content fehlt oder trifft nicht. Als Themen-Input nutzen — die Ranking-Ursachen-Diagnose (warum Position X) bleibt bei `seo-audit`.
 
 **2. Markt-Erweiterung (DataForSEO, geschätzt).**
-- `dfs_keyword_ideas_for_domain` (Domain) → was die Domain targeten könnte; `dfs_related_keywords` (Seeds aus Pillars/Top-Themen) + `dfs_keyword_suggestions` (Seed → Longtail).
-- `dfs_keyword_volume` (Liste, location/language!) → Volumen + CPC; `dfs_keyword_overview` (Shortlist, max. 700) → Volumen, CPC, Difficulty und `main_intent` in einem Call.
-- `dfs_serp_google_organic` (`keyword`, `location`, `language`; je Haupt-Keyword der Shortlist) → **SERP-Analyse vor dem Brief:** aus den Top-`organic`-Ergebnissen (Titel, URL, Beschreibung) und `serp_features` Content-Typ (Ratgeber / Vergleich / Produktseite / Tool), Format (Liste, How-to, Vergleichstabelle, Vorlage) und Angle (welcher Blickwinkel dominiert, welcher fehlt) ableiten. Optional Gliederungen der Top-Seiten via `dfs_content_parsing` (`url`, liefert `headings`). Der SERP-Befund geht vor der Modifier-Heuristik; die Ableitung ist **beratend**. `people_also_ask` = echte Nutzerfragen für die Briefs.
-- `dfs_keyword_trends` (max. 5 Keywords/Call, nur für die Shortlist) → steigt oder fällt das Interesse.
+- `dfs_keywords type=ideas_for_domain` (Domain) → was die Domain targeten könnte; `dfs_keywords type=related` (Seeds aus Pillars/Top-Themen) + `dfs_keywords type=suggestions` (Seed → Longtail).
+- `dfs_keywords type=volume` (Liste, location/language!) → Volumen + CPC; `dfs_keywords type=overview` (Shortlist, max. 700) → Volumen, CPC, Difficulty und `main_intent` in einem Call.
+- `dfs_serp type=google_organic` (`keyword`, `location`, `language`; je Haupt-Keyword der Shortlist) → **SERP-Analyse vor dem Brief:** aus den Top-`organic`-Ergebnissen (Titel, URL, Beschreibung) und `serp_features` Content-Typ (Ratgeber / Vergleich / Produktseite / Tool), Format (Liste, How-to, Vergleichstabelle, Vorlage) und Angle (welcher Blickwinkel dominiert, welcher fehlt) ableiten. Optional Gliederungen der Top-Seiten via `dfs_onpage type=content` (`url`, liefert `headings`). Der SERP-Befund geht vor der Modifier-Heuristik; die Ableitung ist **beratend**. `people_also_ask` = echte Nutzerfragen für die Briefs.
+- `dfs_keywords type=trends` (max. 5 Keywords/Call, nur für die Shortlist) → steigt oder fällt das Interesse.
 - **DACH:** Komposita UND Phrase prüfen („Kinderfahrrad” und „Fahrrad für Kinder”).
 
 **3. Gap-Input übernehmen (Schnittstelle zu `seo-audit`).** Der Competitor-Content-Gap (wo Konkurrenten ranken, der Kunde nicht) **gehört `seo-audit`** (Phase 5). Liegt eine Gap-Liste vor, nimm sie als Input und diagnostiziere nicht neu — ergänze nur Volumen/CPC/Difficulty/Intent und Pillar-Fit und geh in die Priorisierung. Fehlt sie und will der Kunde den Markt-Gap, verweise auf `seo-audit`, statt die Analyse hier zu duplizieren.
 
-**4. Comparison-/Alternative-Seiten als Ideen-Quelle.** Consideration-/Decision-Themen („X Alternative”, „Du vs. X”) systematisch prüfen: echte Wettbewerber via `dfs_competitors_domain` (nicht aus dem Gedächtnis raten), Beschwerde-Themen aus echten Bewertungen via `dfs_reviews` (task-basiert — bei `{status: "pending"}` mit der `task_id` erneut abrufen). Formate, Gliederungen und Brief-Hinweise: `references/comparison-pages.md`.
+**4. Comparison-/Alternative-Seiten als Ideen-Quelle.** Consideration-/Decision-Themen („X Alternative”, „Du vs. X”) systematisch prüfen: echte Wettbewerber via `dfs_domain type=competitors` (nicht aus dem Gedächtnis raten), Beschwerde-Themen aus echten Bewertungen via `dfs_reviews` (task-basiert — bei `{status: "pending"}` mit der `task_id` erneut abrufen). Formate, Gliederungen und Brief-Hinweise: `references/comparison-pages.md`.
 
 ## Priorisieren
 
@@ -62,7 +62,7 @@ Zwei Eigenschaften definieren diesen Skill:
 - **Angle/Differenzierung:** welcher Blickwinkel in den Top-Ergebnissen fehlt und was der Kunde Eigenes beisteuert (Daten, Erfahrung, Beispiele).
 - **Gliederungs-Vorschlag** (H2/H3) — bei Comparison-Formaten nach `references/comparison-pages.md`.
 - **W-Fragen** aus `people_also_ask` — welche Nutzerfragen der Text beantworten muss.
-- **Interne Verlinkung:** auf welche bestehenden Seiten der Text verlinken soll und von welchen er Links bekommt (Bestand aus `sc_top_pages` bzw. CMS-Read).
+- **Interne Verlinkung:** auf welche bestehenden Seiten der Text verlinken soll und von welchen er Links bekommt (Bestand aus `sc_report type=top_pages` bzw. CMS-Read).
 - **Belegpflicht-/Compliance-Hinweise:** welche Claims Belege brauchen (UWG — Superlative/Zahlen nur mit Beleg; `references/copy-qa.md` im Plugin, Sweep 4) und was `compliance`-Flags blocken (z. B. HWG-Wirkversprechen). **Brief für eine bestehende URL (Überarbeitung):** Veröffentlichungs-/Aktualisierungsdatum nur bei substanzieller inhaltlicher Änderung ändern. Datum hochsetzen ohne Änderung ist laut Google kein Qualitätssignal und kann schaden (https://developers.google.com/search/docs/fundamentals/creating-helpful-content).
 - **Modus-Empfehlung** (kuratiert vs. eigen) + welches Material/Erfahrungswissen der Kunde beisteuern muss.
 
@@ -84,11 +84,11 @@ Zwei Eigenschaften definieren diesen Skill:
 - **DataForSEO-Calls kosten pro Aufruf** — Ideen-Calls auf Pillars/Shortlist fokussieren, nicht breit streuen.
 
 ## Tools (alle read-only)
-- Vorbereitung: `list_workspaces`
-- Bestand & Chancen (GSC): `sc_top_queries`, `sc_top_pages`, `sc_performance`
-- Markt-Erweiterung (DFS): `dfs_keyword_ideas_for_domain`, `dfs_related_keywords`, `dfs_keyword_suggestions`, `dfs_keyword_volume`, `dfs_keyword_overview`, `dfs_serp_google_organic` (SERP-Analyse + People-Also-Ask), `dfs_content_parsing` (optional, Headings der Top-Seiten), `dfs_keyword_trends`
-- Comparison-Ideation: `dfs_competitors_domain`, `dfs_reviews`
-- Bestands-Check CMS (read, optional): `wp_list_posts`, `strapi_list_entries`
+- Vorbereitung: `workspace_list entity=workspaces`
+- Bestand & Chancen (GSC): `sc_report type=top_queries`, `sc_report type=top_pages`, `sc_report type=performance`
+- Markt-Erweiterung (DFS): `dfs_keywords type=ideas_for_domain`, `dfs_keywords type=related`, `dfs_keywords type=suggestions`, `dfs_keywords type=volume`, `dfs_keywords type=overview`, `dfs_serp type=google_organic` (SERP-Analyse + People-Also-Ask), `dfs_onpage type=content` (optional, Headings der Top-Seiten), `dfs_keywords type=trends`
+- Comparison-Ideation: `dfs_domain type=competitors`, `dfs_reviews`
+- Bestands-Check CMS (read, optional): `wp_list entity=posts`, `strapi_list entity=entries`
 - **Keine Write-Tools** — dieser Skill hat keinen Operator.
 
 ## Verwandte Skills

@@ -2,7 +2,7 @@
 name: projekt-kontext
 description: "Erstellt und pflegt den Projekt-Kontext eines Kunden — das Fundament-Dokument, das alle anderen Marketing-Skills (seo-audit, google-ads-audit, geo-audit, …) zuerst lesen, damit sie Markt, Marke, Ziele und rechtlichen Rahmen kennen, ohne erneut zu fragen. Nutze diesen Skill am Anfang eines neuen Kunden-Projekts und bei: „Projekt-Kontext anlegen/aufsetzen”, „Kunden-Kontext”, „Kontext erstellen/updaten”, „neues Kunden-Onboarding”, „Kunde einrichten”, „festhalten wer der Kunde ist / was die Firma macht”, „Marke/Branche/Zielmarkt/Compliance hinterlegen”. Befüllt eine Erstversion automatisch aus verbundenen Quellen (Website/Impressum, Google Business Profile, Search Console, GA4) und verfeinert sie im Interview. Speichert das Ergebnis als `projekt-kontext.md` (Claude Code) bzw. zur Ablage im Projektwissen (Claude.ai). Kalibriert auf den DACH-Markt (DE/AT/CH). Für Audits/Reports selbst den jeweiligen Skill nutzen — hier entsteht nur das Fundament."
 metadata:
-  version: 0.4.0
+  version: 0.5.0
 ---
 
 # Projekt-Kontext
@@ -25,13 +25,13 @@ Wenn ja → **updaten, nicht neu**: gezielt Felder ergänzen/korrigieren, `stand
 
 | Quelle (Tool) | füllt vor |
 |---|---|
-| `list_workspaces` | Domain(s), verbundene Datenquellen, `workspace:`-Slug (+ ggf. `dfs_workspace:`) |
-| `dfs_onpage_instant` (Homepage) | Title/Meta/H1 → Firmenname, grobe Branche/Positionierung — mehr (Fließtext) liefert das Tool nicht |
+| `workspace_list entity=workspaces` | Domain(s), verbundene Datenquellen, `workspace:`-Slug (+ ggf. `dfs_workspace:`) |
+| `dfs_onpage type=instant` (Homepage) | Title/Meta/H1 → Firmenname, grobe Branche/Positionierung — mehr (Fließtext) liefert das Tool nicht |
 | Impressum/„Über uns”-Volltext via Web-Fetch der Plattform (Claude.ai: eingebautes Browsing; Claude Code: `curl`/WebFetch) | Rechtsform, Leistungen, Standort/Markt, Sie/Du-Ansprache |
-| `gbp_get_profile` / `gbp_location_info` | lokales Geschäft?, Kategorie → Branche, Standort → Markt; bei lokalen Geschäften `gbp_search_keywords` → reale lokale Suchbegriffe |
-| `sc_top_queries` / `ga4_top_pages` | reale Money-Keywords, Schlüsselseiten, Brand-Queries → Brand-Begriffe |
-| `dfs_keyword_rankings` (braucht nur die Domain) | Money-Keywords / Kern-Themen, wenn SC/GA4 (noch) nicht verbunden |
-| `dfs_competitors_domain` (primär) + `dfs_serp_google_organic` / `dfs_backlink_competitors` (Ergänzung) | Konkurrenz-Domains |
+| `gbp_list entity=profile` / `gbp_list entity=location_info` | lokales Geschäft?, Kategorie → Branche, Standort → Markt; bei lokalen Geschäften `gbp_report type=search_keywords` → reale lokale Suchbegriffe |
+| `sc_report type=top_queries` / `ga4_report type=top_pages` | reale Money-Keywords, Schlüsselseiten, Brand-Queries → Brand-Begriffe |
+| `dfs_domain type=keyword_rankings` (braucht nur die Domain) | Money-Keywords / Kern-Themen, wenn SC/GA4 (noch) nicht verbunden |
+| `dfs_domain type=competitors` (primär) + `dfs_serp type=google_organic` / `dfs_backlinks type=competitors` (Ergänzung) | Konkurrenz-Domains |
 
 Keine Fetch-Möglichkeit für Impressum/„Über uns”? → diese Felder im Interview (Weg B) erfragen, nicht still leer lassen.
 
@@ -54,7 +54,7 @@ Bestätige am Ende, welche Felder gesichert sind und welche noch zu prüfen sind
 ```markdown
 ---
 kunde:                # Firmenname
-workspace:            # Workspace-Slug aus `list_workspaces` — Konsumenten-Skills routen darüber, statt neu zu fragen
+workspace:            # Workspace-Slug aus `workspace_list entity=workspaces` — Konsumenten-Skills routen darüber, statt neu zu fragen
 dfs_workspace:        # optional: Schwester-Workspace mit dataforseo:true (Credential-Träger für dfs_*)
 domains: []           # [beispiel.de, beispiel.at]
 sprachen: []          # de-DE, de-AT, de-CH

@@ -10,7 +10,7 @@ Vollstruktur für das Plan-Dokument, das dieser Skill erzeugt. Jede Sektion trä
 
 Das Dokument geht — leicht redigiert — direkt an den Endkunden. Halte den Hauptteil frei von Interna:
 
-- **Kein Tool- oder Skill-Jargon im Hauptteil.** Keine internen Tool-Namen (`gbp_performance`, `sc_top_queries`, `ga4_conversions`, `ads_campaign_performance`, `dfs_keyword_rankings`, …) und keine Skill-Namen (`seo-audit`, `google-ads-audit`, …) in Modus A/B. Schreib in Geschäfts- und Produktsprache: „lokale Sichtbarkeit bei Google”, „die Terminanfrage über die Website”, „Google-Bewertungen”.
+- **Kein Tool- oder Skill-Jargon im Hauptteil.** Keine internen Tool-Namen (`gbp_report type=performance`, `sc_report type=top_queries`, `ga4_report type=conversions`, `ads_report type=campaign`, `dfs_domain type=keyword_rankings`, …) und keine Skill-Namen (`seo-audit`, `google-ads-audit`, …) in Modus A/B. Schreib in Geschäfts- und Produktsprache: „lokale Sichtbarkeit bei Google”, „die Terminanfrage über die Website”, „Google-Bewertungen”.
 - **Skill-/Tool-Routing nur im „Interner Anhang: Umsetzung”.** Dieser Anhang ist der einzige Ort für Skill- und Tool-Namen. Für die Kundenversion den Anhang entfernen oder zu knappen „Nächsten Schritten” ohne Interna zusammenfassen.
 - **Jede Zahl trägt eine Beleg-Stufe.** Direkt hinter der Zahl in Klammern:
   - **(gemessen)** — aus echten Konto-Daten (Rubric-Scores, Kanal-Kennzahlen).
@@ -188,15 +188,15 @@ Kurzform für ein Ziel, 1–2 Kanäle, ein Zeitfenster. Gleiche Kundenfähig-Reg
 
 | Maßnahme | Zuständiger Skill | Benötigte Quelle |
 |---|---|---|
-| Current-State-Rubric scoren | `marketing-plan` (dieser Skill) | `list_workspaces` + Read-Tools je Dimension |
+| Current-State-Rubric scoren | `marketing-plan` (dieser Skill) | `workspace_list entity=workspaces` + Read-Tools je Dimension |
 | Positionierung/ICP schärfen (bei Marken-Fundament ≤ 2/5) | `projekt-kontext` | Interview + Projekt-Kontext-Felder |
-| Lokale Sichtbarkeit / Leistungsseiten | `seo-audit` | `sc_performance`, `sc_top_queries`, `dfs_keyword_rankings` |
-| Unternehmensprofil vervollständigen | `seo-audit` (Local-Teil) | `gbp_get_profile`, `gbp_performance`, `gbp_local_seo_audit` |
-| Bewertungs-Ablauf | `seo-audit` (Local) / Kunde | `gbp_reviews`, `gbp_get_review_link` |
-| Terminanfrage-Tracking aufsetzen | `tracking-check` | `ga4_list_key_events`, `ga4_conversions` (Umsetzung bestätigungspflichtig) |
-| Buchungsstrecke / UX-Reibung | `seo-audit` (UX-Querschnitt) | `dfs_lighthouse_live`, `clarity_get_insights` |
-| Bezahlte Such-Kampagne (Modus B) | `google-ads-audit` (Aufbau/Optimierung) + `ad-creative` (Texte) | `ads_campaign_performance`, `ads_search_terms` |
-| Content-/Blog-Themen | `content-strategie` | `sc_top_queries`, `dfs_keyword_ideas_for_domain` |
+| Lokale Sichtbarkeit / Leistungsseiten | `seo-audit` | `sc_report type=performance`, `sc_report type=top_queries`, `dfs_domain type=keyword_rankings` |
+| Unternehmensprofil vervollständigen | `seo-audit` (Local-Teil) | `gbp_list entity=profile`, `gbp_report type=performance`, `gbp_report type=local_seo_audit` |
+| Bewertungs-Ablauf | `seo-audit` (Local) / Kunde | `gbp_list entity=reviews`, `gbp_list entity=review_link` |
+| Terminanfrage-Tracking aufsetzen | `tracking-check` | `ga4_list entity=key_events`, `ga4_report type=conversions` (Umsetzung bestätigungspflichtig) |
+| Buchungsstrecke / UX-Reibung | `seo-audit` (UX-Querschnitt) | `dfs_onpage type=lighthouse`, `insights type=clarity` |
+| Bezahlte Such-Kampagne (Modus B) | `google-ads-audit` (Aufbau/Optimierung) + `ad-creative` (Texte) | `ads_report type=campaign`, `ads_report type=search_terms` |
+| Content-/Blog-Themen | `content-strategie` | `sc_report type=top_queries`, `dfs_keywords type=ideas_for_domain` |
 | Wöchentliches Reporting | `wochenreport` | kanalübergreifende Read-Tools |
 
 **Beleg-Stufen im Anhang halten Wort:** Eine Maßnahme ohne Tool-Anker in dieser Tabelle (z.B. Retention ohne E-Mail/CRM, Pricing) ist im Hauptteil zwingend **beratend** — nie als gemessen ausgeben.

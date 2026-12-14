@@ -2,7 +2,7 @@
 name: ad-creative
 description: "Generiert und optimiert Google-Ads-Anzeigen-Copy (Responsive Search Ads + Sitelinks), daten-fundiert aus der Konto-Performance und kalibriert auf DACH (DE/AT/CH). Nutze diesen Skill, wenn Anzeigen oder Text-Assets erstellt oder erneuert werden sollen: „neue Anzeigen schreiben”, „RSA erstellen”, „Headlines/Descriptions generieren”, „bessere Anzeigentexte”, „Anzeigen austauschen”, „Sitelinks anlegen”, „Ad-Copy für Kampagne X”, „mehr Headlines für die RSA”. Leitet Angles aus echten Suchbegriffen ab, hält die harten Google-Zeichen-Limits gegen deutsche Komposita, prüft DACH-Werberecht (UWG/Preisangaben) über `compliance`-Flags und schreibt Anzeigen nach Bestätigung als pausierte Assets ins Konto. Für die Diagnose bestehender Anzeigen (welche sind schwach, Wasted Spend) nutze `google-ads-audit`; für Landingpage-Text `seo-audit`; fürs Reporting `wochenreport`."
 metadata:
-  version: 0.6.0
+  version: 0.7.0
 ---
 
 # Ad-Creative
@@ -15,25 +15,25 @@ Der Moat ist nicht „Claude schreibt Texte”, sondern fünf Dinge, die generis
 
 **Projekt-Kontext zuerst.** Liegt für dieses Projekt ein Projekt-Kontext vor — als **Projektwissen** in diesem Claude-Projekt oder als `projekt-kontext.md` im Arbeitsverzeichnis —, nutze ihn (Brand-Tonalität, USPs/Value-Props, Zielgruppe, Ziel-Keywords, belegbare Zahlen für Claims), bevor du fragst, und frage nur nach, was dort fehlt oder für diese Aufgabe spezifisch ist. Beachte gesetzte `compliance`-Flags als harte Leitplanke (z. B. `HealthClaims`/`HWG` → nur EU-zugelassene Health-Claims, keine Wirkversprechen; „keine Superlative” → Spitzenstellungs-Claims blocken). Fehlt der Kontext, biete an, ihn per `projekt-kontext` anzulegen, oder frage knapp: Brand-Ton, USPs, Zielmarkt (DE/AT/CH), Ziel-Kampagne/Ad-Group, belegte Zahlen für Social-Proof.
 
-**Workspace + Datenquellen klären.** `list_workspaces` aufrufen, `sources` des Ziel-Workspace prüfen: `google_ads` muss verbunden sein — sonst kann nichts fundiert oder geschrieben werden, dann als Lücke benennen, nicht Zahlen zusammenraten. Bei Namens-Kollision per Slug disambiguieren, nicht per Anzeigename. Welche Felder ein `ads_*`-Call zurückgibt, der Tool-Antwort entnehmen, nicht annehmen.
+**Workspace + Datenquellen klären.** `workspace_list entity=workspaces` aufrufen, `sources` des Ziel-Workspace prüfen: `google_ads` muss verbunden sein — sonst kann nichts fundiert oder geschrieben werden, dann als Lücke benennen, nicht Zahlen zusammenraten. Bei Namens-Kollision per Slug disambiguieren, nicht per Anzeigename. Welche Felder ein `ads_*`-Call zurückgibt, der Tool-Antwort entnehmen, nicht annehmen.
 
-**Ziel-Kampagne + Ad-Group klären.** `ads_list_campaigns` / `ads_list_ad_groups` → in welche Ad-Group soll die Anzeige? **Eine Ad-Group muss existieren, bevor eine Ad angelegt werden kann** — fehlt eine passende, erst `ads_create_ad_group` (mit Bestätigung), dann die Ad. Eine RSA gehört immer zu genau einer Ad-Group; deren Keyword-Thema steuert die Copy.
+**Ziel-Kampagne + Ad-Group klären.** `ads_list entity=campaigns` / `ads_list entity=ad_groups` → in welche Ad-Group soll die Anzeige? **Eine Ad-Group muss existieren, bevor eine Ad angelegt werden kann** — fehlt eine passende, erst `ads_create_ad_group` (mit Bestätigung), dann die Ad. Eine RSA gehört immer zu genau einer Ad-Group; deren Keyword-Thema steuert die Copy.
 
 **Markt kalibrieren (DE/AT/CH).** Bestimmt AT/CH-Linter und Rechtslage: **CH → kein ß** („Strasse” statt „Straße”), Preise in CHF statt EUR, eigene Streichpreis-Regeln; AT ≈ DE (ß korrekt). Details in `references/dach-ad-copy.md`.
-**Sprach-Check:** Seit Ende 09/2026 entfernt Google die Spracheinstellung auf Kampagnenebene für Search und AI Max; Google ermittelt die Sprache aus Anzeige und Landingpage ([SEJ](https://www.searchenginejournal.com/google-is-removing-language-targeting-from-search-campaigns/585592/)). Copy-Sprache muss zur Landingpage passen. CH: DE/FR/IT je eigene Anzeigen mit eigener Landingpage-URL. `ads_get_language_targeting` liefert nur die Alt-Einstellung — für Search/AI Max nicht mehr maßgeblich, kein Schutz.
+**Sprach-Check:** Seit Ende 09/2026 entfernt Google die Spracheinstellung auf Kampagnenebene für Search und AI Max; Google ermittelt die Sprache aus Anzeige und Landingpage ([SEJ](https://www.searchenginejournal.com/google-is-removing-language-targeting-from-search-campaigns/585592/)). Copy-Sprache muss zur Landingpage passen. CH: DE/FR/IT je eigene Anzeigen mit eigener Landingpage-URL. `ads_list entity=language_targeting` liefert nur die Alt-Einstellung — für Search/AI Max nicht mehr maßgeblich, kein Schutz.
 
 ## Ehrlichkeits-Modell — jede Ausgabe kennzeichnen
 
 ### Achse 1 — Herkunft der Copy
-- **Daten-fundiert (primär):** Angles/Themen/Sprache aus `ads_search_terms`, `ads_ai_max_search_terms`, `ads_list_ads`, `ads_ad_performance`, `ads_keyword_performance` — jede auf ein reales Query-Thema oder Conversion-Signal zurückführbar. Bei Cold-Start ohne Konto-Historie übernehmen `dfs_keyword_suggestions` (echte Long-Tail-Formulierungen) + `dfs_keyword_overview` (`main_intent`) diese Grounding-Rolle, wenn `dataforseo` verbunden ist.
+- **Daten-fundiert (primär):** Angles/Themen/Sprache aus `ads_report type=search_terms`, `ads_report type=ai_max_search_terms`, `ads_list entity=ads`, `ads_report type=ad`, `ads_report type=keyword` — jede auf ein reales Query-Thema oder Conversion-Signal zurückführbar. Bei Cold-Start ohne Konto-Historie übernehmen `dfs_keywords type=suggestions` (echte Long-Tail-Formulierungen) + `dfs_keywords type=overview` (`main_intent`) diese Grounding-Rolle, wenn `dataforseo` verbunden ist.
 - **Heuristik (Fallback):** ohne Konto-Daten UND ohne `dataforseo`-Zugang aus `projekt-kontext` + Angle-Kategorien generiert — **immer als Heuristik kennzeichnen**, nie als daten-fundiert verkaufen.
 
 ### Achse 2 — Was ist via MCP schreibbar
 | Asset | Schreibbar? | Handhabung |
 |---|---|---|
-| RSA (Headlines/Descriptions/Paths/URLs) | **Ja** — `ads_create_ad` / `ads_replace_ad` | Anlage als `PAUSED`, Selbst-Dry-Run + Bestätigung |
-| Sitelinks | **Ja** — `ads_create_sitelink` / `ads_update_sitelink` | Selbst-Dry-Run + Bestätigung; **kein PAUSED möglich** — Sitelink ist nach Anlage sofort aktiv an der verknüpften Kampagne (bzw. Konto-weit) und via MCP nicht entfernbar |
-| Callouts, Structured Snippets | **Nein** — lesbar via `ads_list_assets`, nicht schreibbar | als Text liefern, User baut im UI |
+| RSA (Headlines/Descriptions/Paths/URLs) | **Ja** — `ads_create_ad mode=new` / `ads_create_ad mode=replace` | Anlage als `PAUSED`, Selbst-Dry-Run + Bestätigung |
+| Sitelinks | **Ja** — `ads_create_asset type=sitelink` / `ads_update_assets action=sitelink` | Selbst-Dry-Run + Bestätigung; **kein PAUSED möglich** — Sitelink ist nach Anlage sofort aktiv an der verknüpften Kampagne (bzw. Konto-weit) und via MCP nicht entfernbar |
+| Callouts, Structured Snippets | **Nein** — lesbar via `ads_list entity=assets`, nicht schreibbar | als Text liefern, User baut im UI |
 | Promotion, Price | **Nein** — via MCP weder les- noch schreibbar | als Text liefern, User baut im UI |
 | Pinning, Bild/Video/PMax | **Nein** | Pinning = Empfehlung fürs UI; Visuals out of scope |
 | Von Google generierte Texte (AI Max Text Customization) | **Nein** — via MCP weder les- noch steuerbar | Text Guidelines bzw. Abschalten als UI-Empfehlung (siehe Werberecht-Check) |
@@ -50,10 +50,10 @@ Mechanik-Details: `references/rsa-mechanik.md`.
 ## Modus A — Neu generieren
 
 **1. Daten-Fundierung (zuerst, nicht erfinden).**
-- `ads_search_terms` / `ads_ai_max_search_terms` → die reale Suchsprache der Nutzer: welche Begriffe/Themen konvertieren, welche Formulierungen tauchen auf.
-- `ads_keyword_performance` → QS + Conversion-Signale der Ziel-Keywords der Ad-Group.
-- Optional (wenn `dataforseo` als source verbunden): `dfs_serp_google_ads` auf 1–2 Ziel-Keywords → welche Claims/Angles die Konkurrenz in der SERP fährt → Differentiator-Headlines bewusst dagegen schärfen statt sie zu doppeln.
-- Daraus **3–5 Angles** ableiten, jeder auf ein reales Query-Thema / Conversion-Signal zurückführbar. Fehlen Konto-Daten (neue Kampagne, kein Verlauf) → bei verbundenem `dataforseo` mit `dfs_keyword_suggestions` (echte Long-Tail-Formulierungen der Ziel-Keywords) und `dfs_keyword_overview` (`main_intent` je Keyword) grounden statt raten; ohne DataForSEO-Zugang Angles aus `projekt-kontext` + Angle-Kategorien (`references/dach-ad-copy.md`) ableiten und **als Heuristik kennzeichnen**.
+- `ads_report type=search_terms` / `ads_report type=ai_max_search_terms` → die reale Suchsprache der Nutzer: welche Begriffe/Themen konvertieren, welche Formulierungen tauchen auf.
+- `ads_report type=keyword` → QS + Conversion-Signale der Ziel-Keywords der Ad-Group.
+- Optional (wenn `dataforseo` als source verbunden): `dfs_serp type=google_ads` auf 1–2 Ziel-Keywords → welche Claims/Angles die Konkurrenz in der SERP fährt → Differentiator-Headlines bewusst dagegen schärfen statt sie zu doppeln.
+- Daraus **3–5 Angles** ableiten, jeder auf ein reales Query-Thema / Conversion-Signal zurückführbar. Fehlen Konto-Daten (neue Kampagne, kein Verlauf) → bei verbundenem `dataforseo` mit `dfs_keywords type=suggestions` (echte Long-Tail-Formulierungen der Ziel-Keywords) und `dfs_keywords type=overview` (`main_intent` je Keyword) grounden statt raten; ohne DataForSEO-Zugang Angles aus `projekt-kontext` + Angle-Kategorien (`references/dach-ad-copy.md`) ableiten und **als Heuristik kennzeichnen**.
 - Für die **Begründung** eines Angles (warum sollte er ziehen — Verlustaversion? Social Proof? Status-quo-Bias beim Wechsel?) → Challenge→Models-Index in `references/psychology.md` im Plugin. Psychologie liefert die Hypothese, die Konto-Daten entscheiden — nie ein Model als Beweis verkaufen.
 
 **2. RSA-Copy bauen.** Ziel: **15 Headlines + 4 Descriptions** (Google braucht den Kombinationsspielraum). Headline-Mix anstreben:
@@ -66,12 +66,12 @@ Mechanik-Details: `references/rsa-mechanik.md`.
 
 Jede Headline thematisch **unique** (keine Paraphrasen voneinander — Redundanz senkt die Kombinationsvielfalt und damit die Optimierungs-Chancen).
 
-Google empfiehlt **mind. 2 RSAs mit Ad Strength „Good” oder „Excellent” pro Ad-Group** ([Google](https://support.google.com/google-ads/answer/7684791)). Vorher per `ads_list_ads(ad_group_id=…)` die bestehenden RSAs zählen; fehlt die zweite, mitliefern. Den Strength-Wert prüft der User im UI.
+Google empfiehlt **mind. 2 RSAs mit Ad Strength „Good” oder „Excellent” pro Ad-Group** ([Google](https://support.google.com/google-ads/answer/7684791)). Vorher per `ads_list(entity=ads, ad_group_id=…)` die bestehenden RSAs zählen; fehlt die zweite, mitliefern. Den Strength-Wert prüft der User im UI.
 
 **3. DACH-Zeichen-Disziplin (hart, vor jeder Ausgabe).**
 - 30 Zeichen/Headline, 90/Description, 15/Path — **selbst zählen** (Umlaute/ß = je 1 Zeichen, Leerzeichen zählen mit).
 - Deutsche Komposita kürzen, wo möglich: „PM-Tool” (7) statt „Projektmanagement-Software” (26); Präpositionalphrase („Software für KMU”) oder Verb-Phrase („Buchhaltung automatisieren”) schaffen Platz für CTA/Kontext.
-- DKI `{KeyWord:Fallback}` kann das Limit sprengen — Fallback ≤30 prüfen **und** die längste realistische Keyword-Ersetzung prüfen: Keywords der Ziel-Ad-Group per `ads_list_keywords(ad_group_id=…)` ziehen (Zeilen mit `negative=true` sind Ad-Group-Negatives — ausklammern), das längste gegen das 30er-Limit rechnen. DKI nie blind einsetzen.
+- DKI `{KeyWord:Fallback}` kann das Limit sprengen — Fallback ≤30 prüfen **und** die längste realistische Keyword-Ersetzung prüfen: Keywords der Ziel-Ad-Group per `ads_list(entity=keywords, ad_group_id=…)` ziehen (Zeilen mit `negative=true` sind Ad-Group-Negatives — ausklammern), das längste gegen das 30er-Limit rechnen. DKI nie blind einsetzen.
 
 **4. Themen-Cluster → Ad-Group-Bezug.** Headlines am Keyword-Thema der Ad-Group ausrichten. Keyword-Einbindung + Diversität + genug Unique Headlines treiben die Ad Strength — der Wert selbst bleibt nur im UI sichtbar (nie behaupten).
 
@@ -80,7 +80,7 @@ Google empfiehlt **mind. 2 RSAs mit Ad Strength „Good” oder „Excellent” 
 
 ## Modus B — Aus Performance iterieren
 
-**1. Ist-Zustand lesen.** `ads_list_ads` (aktuelle Copy + Status, **kein Ad-Strength-Feld**) + `ads_ad_performance` (Ad-Level CTR/Conversions). Optional: Befunde aus `google-ads-audit` als Input (dort *gefunden*, hier *gefüllt*).
+**1. Ist-Zustand lesen.** `ads_list entity=ads` (aktuelle Copy + Status, **kein Ad-Strength-Feld**) + `ads_report type=ad` (Ad-Level CTR/Conversions). Optional: Befunde aus `google-ads-audit` als Input (dort *gefunden*, hier *gefüllt*).
 
 **2. Gewinner verstärken, Verlierer ersetzen.** Themen/Formulierungen der besser laufenden Ads verstärken; schwache Ads ersetzen (Replace-Mechanik im Operator unten). **Per-Asset-Labels sind nicht lesbar** — argumentiere über Ad-Level-Performance + Suchbegriffe, nicht über ein behauptetes Asset-Rating.
 
@@ -92,7 +92,7 @@ Keine Rechtsberatung, Prüf-/Hinweischarakter. Jeden Claim gegen diese Leitplank
 - **PAngV — Preise:** nur relevant, wenn Preise in der Copy stehen. Gesamtpreis inkl. MwSt., „ab”-Preis muss der echte Einstiegspreis sein, Streichpreise brauchen das 30-Tage-Minimum als Basis. In Ads fehlt oft der Kontext → Preisvorteile lieber als Aussage formulieren als mit Streich-Notation.
 - **Health-Claims / HWG** (`compliance: [HealthClaims]` / `[HWG]`): Positiv-Listen-System — nur EU-zugelassene Angaben. Wirkversprechen („stärkt das Immunsystem”, „Detox”, „heilt”) blocken → neutraler Reframe auf die Nährstoff-Funktion. Bei Arzneimitteln/Medizinprodukten keine Heilversprechen an Laien.
 - **AT/CH:** CH → kein ß, CHF, CH-eigene Preisregeln; AT ≈ DE.
-- **Von Google generierte Texte:** Ist AI Max mit Text Customization aktiv, schreibt Google eigene Anzeigentexte — die laufen an diesem UWG-/HWG-Check vorbei. Automatisch erstellte Assets wurden ab 09/2026 auf AI Max / Text Customization migriert. Hinweis auf aktives AI Max: Zeilen mit `source` `AI_MAX_*` in `ads_ai_max_search_terms`; den Text-Customization-Schalter und die generierten Texte liefert kein Tool → User prüft im UI. Dann **Text Guidelines** aus den `compliance`-Flags empfehlen oder Text Customization abschalten — nur UI-Empfehlung, kein Tool. Details: `references/dach-ad-copy.md` §7.
+- **Von Google generierte Texte:** Ist AI Max mit Text Customization aktiv, schreibt Google eigene Anzeigentexte — die laufen an diesem UWG-/HWG-Check vorbei. Automatisch erstellte Assets wurden ab 09/2026 auf AI Max / Text Customization migriert. Hinweis auf aktives AI Max: Zeilen mit `source` `AI_MAX_*` in `ads_report type=ai_max_search_terms`; den Text-Customization-Schalter und die generierten Texte liefert kein Tool → User prüft im UI. Dann **Text Guidelines** aus den `compliance`-Flags empfehlen oder Text Customization abschalten — nur UI-Empfehlung, kein Tool. Details: `references/dach-ad-copy.md` §7.
 
 Verbotslisten, Reframes und der volle AT/CH-Linter: `references/dach-ad-copy.md`.
 
@@ -119,11 +119,11 @@ Descriptions:
 
 ## Operator (Write — kein Tool-Dry-Run, der Skill simuliert selbst)
 Jede Schreib-Aktion bewegt echte Auslieferung. Regel: **erst Zeichen-/Anzahl-Validierung + Selbst-Dry-Run (Vorschau: was genau, welche Ad-Group, welche Wirkung), dann explizite Bestätigung, dann ausführen.** Kein Write-Tool hat `validate_only` — die Vorschau baut der Skill selbst.
-- **Neu anlegen:** ggf. `ads_create_ad_group` (falls keine passende existiert) → `ads_create_ad` mit **`status="PAUSED"`** (das Tool defaultet auf ENABLED — immer explizit PAUSED setzen) → Vorschau + Bestätigung. Die Freigabe (`ads_update_ad_status` → `ENABLED`) ist ein **bewusst getrennter** späterer Schritt, nie im selben Zug. Vor dem Freigabe-Vorschlag `approval_status` per `ads_list_ads(ad_group_id=…)` lesen: `APPROVED` → Freigabe vorschlagen; `APPROVED_LIMITED` → Einschränkung nennen; `DISAPPROVED` → Text korrigieren (Replace); leer/`UNKNOWN` → Prüfung läuft noch, später erneut lesen.
-- **Ersetzen:** `ads_list_ads` (aktuelle Felder holen) → `ads_replace_ad` mit **`keep_old=true`** (die alte Ad wird pausiert, nicht gelöscht — reversibel, alte Daten bleiben erhalten) → dem Nutzer sagen: „neue Ad-Entität, Lernhistorie startet neu”. `ads_update_ad` ist DEPRECATED — nicht verwenden.
-- **Sitelinks:** erst `ads_list_assets` (asset_type=SITELINK) → bestehende Sitelinks + `asset_id` holen, Duplikate vermeiden — dann `ads_create_sitelink` / `ads_update_sitelink` (eine Text-Änderung erzeugt ein Ersatz-Asset + Re-Linking → dem Nutzer sagen; nur Sitelink-`final_url` geht echt in-place). **Wirkt sofort live** (kein getrennter Freigabe-Schritt wie bei RSAs) — im Selbst-Dry-Run explizit als Reichweite nennen; Verknüpfung auf Konto-Ebene (ohne `campaign_id`) nur nach ausdrücklicher Rückfrage.
+- **Neu anlegen:** ggf. `ads_create_ad_group` (falls keine passende existiert) → `ads_create_ad mode=new` mit **`status="PAUSED"`** (das Tool defaultet auf ENABLED — immer explizit PAUSED setzen) → Vorschau + Bestätigung. Die Freigabe (`ads_update_ad_status` → `ENABLED`) ist ein **bewusst getrennter** späterer Schritt, nie im selben Zug. Vor dem Freigabe-Vorschlag `approval_status` per `ads_list(entity=ads, ad_group_id=…)` lesen: `APPROVED` → Freigabe vorschlagen; `APPROVED_LIMITED` → Einschränkung nennen; `DISAPPROVED` → Text korrigieren (Replace); leer/`UNKNOWN` → Prüfung läuft noch, später erneut lesen.
+- **Ersetzen:** `ads_list entity=ads` (aktuelle Felder holen) → `ads_create_ad mode=replace` mit **`keep_old=true`** (die alte Ad wird pausiert, nicht gelöscht — reversibel, alte Daten bleiben erhalten) → dem Nutzer sagen: „neue Ad-Entität, Lernhistorie startet neu”.
+- **Sitelinks:** erst `ads_list entity=assets` (asset_type=SITELINK) → bestehende Sitelinks + `asset_id` holen, Duplikate vermeiden — dann `ads_create_asset type=sitelink` / `ads_update_assets action=sitelink` (eine Text-Änderung erzeugt ein Ersatz-Asset + Re-Linking → dem Nutzer sagen; nur Sitelink-`final_url` geht echt in-place). **Wirkt sofort live** (kein getrennter Freigabe-Schritt wie bei RSAs) — im Selbst-Dry-Run explizit als Reichweite nennen; Verknüpfung auf Konto-Ebene (ohne `campaign_id`) nur nach ausdrücklicher Rückfrage.
 - **Callouts / Snippets / Pinning:** nicht schreibbar → als Text-Vorschlag bzw. UI-Empfehlung liefern, keinen Konto-Write behaupten.
-- **Tabu ohne ausdrückliche Rücksprache:** autonom auf `ENABLED` schalten (nie ungefragt live), `ads_remove_ad` (irreversibel — stattdessen pausieren), Keyword-/Ad-Group-Bulk-Änderungen.
+- **Tabu ohne ausdrückliche Rücksprache:** autonom auf `ENABLED` schalten (nie ungefragt live), `ads_remove entity=ad` (irreversibel — stattdessen pausieren), Keyword-/Ad-Group-Bulk-Änderungen.
 
 ## Grenzen (ehrlich benennen)
 - **Ad Strength & Per-Asset-Labels nicht auslesbar** — nur im Google Ads UI sichtbar; nie einen Wert behaupten.
@@ -134,15 +134,15 @@ Jede Schreib-Aktion bewegt echte Auslieferung. Regel: **erst Zeichen-/Anzahl-Val
 - **Sitelinks kennen kein PAUSED und kein Remove via MCP** — nach Anlage sofort aktiv (Kampagne bzw. Konto-weit); Rückbau nur im Google Ads UI.
 - **Kein Tool-Dry-Run** — der Skill simuliert die Vorschau selbst; die Tools validieren Zeichen/Anzahl nicht.
 - **RSA-Replace resettet die Lernhistorie** — jede inhaltliche Änderung = neue Ad-ID, Optimierung startet neu.
-- **Nur Google Search** — Meta-/LinkedIn-Anzeigen (Anlage via `meta_create_ad` / `linkedin_create_ad_from_post`) besitzt `social-ads-audit` als Teil seines Operators.
+- **Nur Google Search** — Meta-/LinkedIn-Anzeigen (Anlage via `meta_create_ad` / `linkedin_create_ad mode=from_post`) besitzt `social-ads-audit` als Teil seines Operators.
 
 ## Tools nach Modus
-- **Vorbereitung:** `list_workspaces`, `ads_list_campaigns`, `ads_list_ad_groups`, `ads_list_assets` (Asset-Ist-Stand + `asset_id` — Pflicht-Read vor jedem Sitelink-Write)
-- **Modus A (Fundierung):** `ads_search_terms`, `ads_ai_max_search_terms`, `ads_keyword_performance`, `ads_list_keywords` (DKI-Längen-Check); optional `dfs_serp_google_ads` (Konkurrenz-Claims in der SERP), `dfs_keyword_suggestions` + `dfs_keyword_overview` (Cold-Start-Grounding ohne Konto-Historie) — alle drei source `dataforseo`
-- **Modus B (Fundierung):** `ads_list_ads`, `ads_ad_performance` (+ Befunde aus `google-ads-audit`)
-- **Vor Freigabe:** `ads_list_ads` (`approval_status` der neuen RSA)
-- **Write:** `ads_create_ad_group`, `ads_create_ad` (`status="PAUSED"`), `ads_replace_ad` (`keep_old=true`), `ads_update_ad_status` (Freigabe, bewusst getrennt), `ads_create_sitelink`, `ads_update_sitelink` (beide sofort live, kein PAUSED)
-- **Nicht verwenden:** `ads_update_ad` (DEPRECATED), `ads_remove_ad` (irreversibel)
+- **Vorbereitung:** `workspace_list entity=workspaces`, `ads_list entity=campaigns`, `ads_list entity=ad_groups`, `ads_list entity=assets` (Asset-Ist-Stand + `asset_id` — Pflicht-Read vor jedem Sitelink-Write)
+- **Modus A (Fundierung):** `ads_report type=search_terms`, `ads_report type=ai_max_search_terms`, `ads_report type=keyword`, `ads_list entity=keywords` (DKI-Längen-Check); optional `dfs_serp type=google_ads` (Konkurrenz-Claims in der SERP), `dfs_keywords type=suggestions` + `dfs_keywords type=overview` (Cold-Start-Grounding ohne Konto-Historie) — alle drei source `dataforseo`
+- **Modus B (Fundierung):** `ads_list entity=ads`, `ads_report type=ad` (+ Befunde aus `google-ads-audit`)
+- **Vor Freigabe:** `ads_list entity=ads` (`approval_status` der neuen RSA)
+- **Write:** `ads_create_ad_group`, `ads_create_ad mode=new` (`status="PAUSED"`), `ads_create_ad mode=replace` (`keep_old=true`), `ads_update_ad_status` (Freigabe, bewusst getrennt), `ads_create_asset type=sitelink`, `ads_update_assets action=sitelink` (beide sofort live, kein PAUSED)
+- **Nicht verwenden:** `ads_remove entity=ad` (irreversibel)
 
 ## Verwandte Skills
 `projekt-kontext` (Foundation — Brand/USPs/`compliance`, zuerst lesen) · `google-ads-audit` (findet schwache/fehlende Creatives → defert die Erstellung hierhin) · `social-ads-audit` (Meta-/LinkedIn-Anzeigen inkl. Anlage) · `tracking-check` (Conversion-Tracking) · `wochenreport` (Reporting) · `seo-audit` (Landingpage-/organischer Text)

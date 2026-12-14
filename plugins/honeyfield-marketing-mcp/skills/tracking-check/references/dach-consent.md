@@ -8,12 +8,12 @@ Referenz für `tracking-check`. Detailkörper zum Consent-Layer-Querschnitt in S
 
 | Was | Stufe | Tool | Hinweis |
 |---|---|---|---|
-| Consent-/CMP-Tag im GTM vorhanden | **Nur konfiguriert** | `gtm_list_tags`, `gtm_get_tag` | Prüft Existenz + Tag-Typ; beweist nicht, dass der Banner vor anderen Tags feuert |
-| Tag-Level-Consent-Settings (Consent-Checks im Tag) | **Nur konfiguriert** | `gtm_get_tag` → Feld `consent_settings` | Feld vorhanden ≠ korrekt verdrahtet |
+| Consent-/CMP-Tag im GTM vorhanden | **Nur konfiguriert** | `gtm_list entity=tags`, `gtm_get entity=tag` | Prüft Existenz + Tag-Typ; beweist nicht, dass der Banner vor anderen Tags feuert |
+| Tag-Level-Consent-Settings (Consent-Checks im Tag) | **Nur konfiguriert** | `gtm_get entity=tag` → Feld `consent_settings` | Feld vorhanden ≠ korrekt verdrahtet |
 | Consent Mode v2 **korrekt** greift (Default denied → Update on grant) | **Nicht prüfbar** | — | Requires GTM-Preview / Tag-Assistant; kein API-Signal |
 | `ad_user_data` / `ad_personalization` korrekt gesetzt | **Nicht prüfbar** | — | Nur im Browser-Kontext sichtbar |
 | Tag feuert **vor** Consent (Dark Pattern) | **Nicht prüfbar** | — | Nur via Browser-Netzwerk-Tab oder Tag-Assistant |
-| sGTM-Endpoint hinterlegt | **Nur konfiguriert** | `gtm_get_tag` (GA4-Config-Tag) → `transport_url` / `server_container_url` | Nur Konfigurationspräsenz; Live-Gesundheit des Servers nicht bestätigbar |
+| sGTM-Endpoint hinterlegt | **Nur konfiguriert** | `gtm_get entity=tag` (GA4-Config-Tag) → `transport_url` / `server_container_url` | Nur Konfigurationspräsenz; Live-Gesundheit des Servers nicht bestätigbar |
 
 **Grundsatz:** Consent-Compliance ist per MCP-Tools höchstens als „konfiguriert vorhanden” belegbar — nie als „korrekt greifend”. Für Compliance-Aussagen GTM-Preview / Tag-Assistant / Browser-Inspektion erforderlich.
 
@@ -109,7 +109,7 @@ Zertifizierte CMPs mit nativem Consent Mode v2 Support und GTM-Template:
 3. Nach Nutzer-Interaktion: CMP ruft `gtag('consent', 'update', { ... granted })` für gewählte Kategorien.
 4. Google-Tags (GA4, Ads) reagieren auf die Updates — im Advanced Mode haben sie bereits cookieless Pings gesendet.
 
-**Prüfbar via Tools:** `gtm_list_tags` prüft, ob CMP-Template-Tag vorhanden + in welcher Priorität (sollte höchste Priorität / Sequencing haben). Feuert-Reihenfolge selbst nicht verifizierbar via API.
+**Prüfbar via Tools:** `gtm_list entity=tags` prüft, ob CMP-Template-Tag vorhanden + in welcher Priorität (sollte höchste Priorität / Sequencing haben). Feuert-Reihenfolge selbst nicht verifizierbar via API.
 
 ---
 
@@ -121,7 +121,7 @@ sGTM verschiebt Tag-Ausführung vom Browser auf einen Server-Container (Cloud Ru
 
 ### Erkennungssignal via Tools
 
-`gtm_get_tag` auf dem GA4-Konfiguration-Tag → Feld `transport_url` (oder `server_container_url`): zeigt auf eigene Domain (z. B. `collect.beispiel.de`) statt `analytics.google.com`.
+`gtm_get entity=tag` auf dem GA4-Konfiguration-Tag → Feld `transport_url` (oder `server_container_url`): zeigt auf eigene Domain (z. B. `collect.beispiel.de`) statt `analytics.google.com`.
 
 **Prüfbar:** sGTM-Endpoint im Tag hinterlegt — ja/nein.
 **Nicht prüfbar:** Live-Gesundheit des sGTM-Servers, ob Hits ankommen, ob Consent-Logik auf sGTM korrekt repliziert ist.
@@ -134,7 +134,7 @@ Consent Mode v2 muss im **Browser-Container** (Client-Side GTM) implementiert bl
 
 Der Google tag gateway liefert den Google-Tag über die eigene First-Party-Infrastruktur aus (eigene Domain bzw. CDN), ohne eigenen Server-Container. Beleg: https://developers.google.com/tag-platform/tag-manager/gateway
 
-**Prüfbar mit Einschränkung:** `dfs_raw_html` einer konkreten URL — lädt das Tag-Script von der eigenen Domain statt von `googletagmanager.com`, ist ein Gateway (oder ein sGTM-Pfad) wahrscheinlich. Bestätigt nur diese Seite, nicht die Live-Gesundheit.
+**Prüfbar mit Einschränkung:** `dfs_onpage type=raw_html` einer konkreten URL — lädt das Tag-Script von der eigenen Domain statt von `googletagmanager.com`, ist ein Gateway (oder ein sGTM-Pfad) wahrscheinlich. Bestätigt nur diese Seite, nicht die Live-Gesundheit.
 **Gleiche Regel wie bei sGTM:** Der Gateway ist **kein Consent-Bypass**. Consent Mode bleibt im Browser Pflicht.
 
 ---

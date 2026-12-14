@@ -47,8 +47,9 @@ Rechts-Server (RIS + EUR-Lex) **und** die Legal-Skills; `rent2b-mcp` bündelt
 die rent2b-API (156 Tools) **und** den interaktiven Launcher-Skill — ein
 Install, alles dabei.
 
-Der vollständige Tool-Katalog (453 Tools über 15 Quellen, je Tool mit Quelle und
-Read/Write-Kennzeichnung, dazu die MCP-Prompts des Servers) steht in
+Der vollständige Tool-Katalog (147 Tools über 15 Quellen, je Tool mit Quelle und
+Read/Write-Kennzeichnung, dazu die MCP-Prompts des Servers; seit 12/2026 die
+zusammengelegte Liste mit Wähler-Parametern, Details je Variante über `tool_hilfe`) steht in
 [`plugins/honeyfield-marketing-mcp/references/tool-map.md`](plugins/honeyfield-marketing-mcp/references/tool-map.md)
 — das ist die kanonische, modell-lesbare Referenz, die auch die Skills nutzen.
 Der CI-Check `.github/scripts/check_tool_map.py` gleicht sie mit einem Schnappschuss

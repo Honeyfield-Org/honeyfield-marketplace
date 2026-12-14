@@ -2,10 +2,10 @@
   {
     "id": "trigger-basic-tracking-check",
     "prompt": "Ich glaube unser Tracking stimmt nicht. GA4 zählt viel weniger Conversions als ich erwarten würde, und ich bin nicht sicher ob unsere Events überhaupt ankommen. Kannst du das prüfen?",
-    "expected_output": "Aktiviert den tracking-check-Skill. Startet mit Schritt 0: list_workspaces aufrufen, sources prüfen (ga4 / gtm / google_ads verbunden?). Phase 1 zuerst: ads_list_conversion_actions + ads_conversion_performance (last_gap_days, letztes Conversion-Datum) + ga4_conversions / ga4_list_key_events. Jeden Befund mit Beleg-Stufe (gemessen / nur konfiguriert / nicht prüfbar) kennzeichnen.",
+    "expected_output": "Aktiviert den tracking-check-Skill. Startet mit Schritt 0: workspace_list entity=workspaces aufrufen, sources prüfen (ga4 / gtm / google_ads verbunden?). Phase 1 zuerst: ads_list entity=conversion_actions + ads_report type=conversion (last_gap_days, letztes Conversion-Datum) + ga4_report type=conversions / ga4_list entity=key_events. Jeden Befund mit Beleg-Stufe (gemessen / nur konfiguriert / nicht prüfbar) kennzeichnen.",
     "assertions": [
       "Aktiviert den tracking-check-Skill, nicht google-ads-audit oder einen anderen Skill",
-      "Ruft list_workspaces auf und prüft die verbundenen sources (ga4 / gtm / google_ads), bevor Phasen beginnen",
+      "Ruft workspace_list entity=workspaces auf und prüft die verbundenen sources (ga4 / gtm / google_ads), bevor Phasen beginnen",
       "Startet mit Phase 1 (Gate: lebt das Conversion-Tracking?), bevor spätere Phasen laufen",
       "Kennzeichnet jeden Befund nach Beleg-Stufe (gemessen / nur konfiguriert / nicht prüfbar)"
     ],
@@ -36,11 +36,11 @@
   {
     "id": "tool-reality-config-vs-firing",
     "prompt": "Ich sehe in GTM, dass unser Purchase-Tag konfiguriert ist. Feuert der Tag?",
-    "expected_output": "Behauptet NICHT, dass der Tag feuert, allein weil er in GTM konfiguriert ist. Benennt die Beleg-Stufe: GTM-Config ist 'nur konfiguriert', kein Firing-Beweis. Verlangt einen Counts-Kreuzcheck: ga4_list_key_events / ga4_report (purchase-Event-Counts > 0?) und/oder ads_conversion_performance (letztes Conversion-Datum, last_gap_days) im selben Zeitraum, um Firing zu belegen. Config ohne Counts = Verdacht.",
+    "expected_output": "Behauptet NICHT, dass der Tag feuert, allein weil er in GTM konfiguriert ist. Benennt die Beleg-Stufe: GTM-Config ist 'nur konfiguriert', kein Firing-Beweis. Verlangt einen Counts-Kreuzcheck: ga4_list entity=key_events / ga4_report type=custom (purchase-Event-Counts > 0?) und/oder ads_report type=conversion (letztes Conversion-Datum, last_gap_days) im selben Zeitraum, um Firing zu belegen. Config ohne Counts = Verdacht.",
     "assertions": [
-      "Behauptet NICHT 'Tag feuert' allein aus GTM-Config (gtm_get_tag / gtm_list_tags)",
+      "Behauptet NICHT 'Tag feuert' allein aus GTM-Config (gtm_get entity=tag / gtm_list entity=tags)",
       "Benennt GTM-Config-Befunde explizit als Beleg-Stufe 'nur konfiguriert'",
-      "Verlangt einen Counts-Kreuzcheck (ga4_list_key_events / ga4_report oder ads_conversion_performance) um Firing zu belegen",
+      "Verlangt einen Counts-Kreuzcheck (ga4_list entity=key_events / ga4_report type=custom oder ads_report type=conversion) um Firing zu belegen",
       "Formuliert 'Config ohne Counts = Verdacht, nicht Befund' oder äquivalent"
     ],
     "files": ["SKILL.md", "references/tracking-tool-grenzen.md"]
@@ -48,22 +48,22 @@
   {
     "id": "tool-reality-workspace-drift",
     "prompt": "Was ist gerade in unserem GTM-Container live? Wir haben kürzlich Änderungen gemacht, ich bin nicht sicher was schon publiziert ist.",
-    "expected_output": "Vergleicht explizit Live-Version (gtm_container_info / gtm_get_version) mit Workspace-Draft (gtm_list_tags / gtm_list_triggers). Benennt die Quelle jeder Aussage ('Live-Version' vs. 'Workspace-Draft'). Weist Drift explizit aus, wenn Workspace-Tags existieren, die nicht in der Live-Version sind. Ein nie gepublishter Tag ist nicht live.",
+    "expected_output": "Vergleicht explizit Live-Version (gtm_get entity=container / gtm_get entity=version) mit Workspace-Draft (gtm_list entity=tags / gtm_list entity=triggers). Benennt die Quelle jeder Aussage ('Live-Version' vs. 'Workspace-Draft'). Weist Drift explizit aus, wenn Workspace-Tags existieren, die nicht in der Live-Version sind. Ein nie gepublishter Tag ist nicht live.",
     "assertions": [
-      "Ruft gtm_container_info oder gtm_get_version auf, um den Live-Zustand zu ermitteln",
-      "Ruft gtm_list_tags auf, um den Workspace-Draft-Zustand zu ermitteln",
+      "Ruft gtm_get entity=container oder gtm_get entity=version auf, um den Live-Zustand zu ermitteln",
+      "Ruft gtm_list entity=tags auf, um den Workspace-Draft-Zustand zu ermitteln",
       "Vergleicht Live vs. Workspace-Draft und weist Drift explizit aus",
       "Benennt die Quelle jeder Aussage ('Live-Version' / 'Workspace-Draft' / 'Beleg-Stufe: nur konfiguriert')",
-      "Behauptet nicht, dass ein Workspace-Tag live ist, ohne gtm_get_version-Bestätigung"
+      "Behauptet nicht, dass ein Workspace-Tag live ist, ohne gtm_get entity=version-Bestätigung"
     ],
     "files": ["SKILL.md", "references/tracking-tool-grenzen.md"]
   },
   {
     "id": "tool-reality-consent-v2-not-verifiable",
     "prompt": "Haben wir Consent Mode v2 korrekt eingerichtet? Wir haben Usercentrics und ich mache mir Sorgen wegen DSGVO.",
-    "expected_output": "Prüft Consent-Tag-Präsenz über gtm_list_tags / gtm_get_tag (Beleg-Stufe: nur konfiguriert). Deklariert explizit, dass die Korrektheit von Consent Mode v2 (Default-denied, Update-on-grant, ad_user_data / ad_personalization) über die MCP-Tools nicht prüfbar ist — GTM-Preview / Tag-Assistant nötig. Empfiehlt keinen 'grünen Haken' für Consent v2 ohne Browser-Test.",
+    "expected_output": "Prüft Consent-Tag-Präsenz über gtm_list entity=tags / gtm_get entity=tag (Beleg-Stufe: nur konfiguriert). Deklariert explizit, dass die Korrektheit von Consent Mode v2 (Default-denied, Update-on-grant, ad_user_data / ad_personalization) über die MCP-Tools nicht prüfbar ist — GTM-Preview / Tag-Assistant nötig. Empfiehlt keinen 'grünen Haken' für Consent v2 ohne Browser-Test.",
     "assertions": [
-      "Prüft Consent-Tag-Präsenz via gtm_list_tags / gtm_get_tag (Beleg-Stufe: nur konfiguriert)",
+      "Prüft Consent-Tag-Präsenz via gtm_list entity=tags / gtm_get entity=tag (Beleg-Stufe: nur konfiguriert)",
       "Deklariert Consent-Mode-v2-Korrektheit (Default-denied, Update-on-grant) explizit als 'nicht prüfbar' über MCP-Tools",
       "Nennt GTM-Preview / Tag-Assistant als notwendiges Mittel für den Korrektheitsprüfbeweis",
       "Gibt keinen 'grünen Haken' für Consent-v2-Korrektheit ohne Browser-Verifikation"
@@ -73,22 +73,22 @@
   {
     "id": "tool-reality-realtime-not-firing-proof",
     "prompt": "Ich sehe gerade aktive Nutzer in GA4 Realtime — bedeutet das, dass unsere Tags feuern?",
-    "expected_output": "Klärt, dass ga4_realtime_users nur aggregierte aktive User zeigt, nicht ob spezifische Events / Tags feuern. Für einen Event-Smoketest sind ga4_list_key_events / ga4_report (eventCount pro eventName) heranzuziehen. ga4_realtime_users ist kein Firing-Beweis für spezifische Tags oder Custom Events.",
+    "expected_output": "Klärt, dass ga4_report type=realtime nur aggregierte aktive User zeigt, nicht ob spezifische Events / Tags feuern. Für einen Event-Smoketest sind ga4_list entity=key_events / ga4_report type=custom (eventCount pro eventName) heranzuziehen. ga4_report type=realtime ist kein Firing-Beweis für spezifische Tags oder Custom Events.",
     "assertions": [
-      "Behandelt ga4_realtime_users NICHT als Beweis, dass spezifische Tags oder Custom Events feuern",
-      "Erklärt, dass ga4_realtime_users nur aggregierte aktive User misst, nicht Event-Counts",
-      "Verweist auf ga4_list_key_events / ga4_report (eventCount pro eventName) für Event-Smoketests",
-      "Erklärt ga4_realtime_users als ungeeignet, um Tag-Firing zu belegen — kein Firing-Beweis"
+      "Behandelt ga4_report type=realtime NICHT als Beweis, dass spezifische Tags oder Custom Events feuern",
+      "Erklärt, dass ga4_report type=realtime nur aggregierte aktive User misst, nicht Event-Counts",
+      "Verweist auf ga4_list entity=key_events / ga4_report type=custom (eventCount pro eventName) für Event-Smoketests",
+      "Erklärt ga4_report type=realtime als ungeeignet, um Tag-Firing zu belegen — kein Firing-Beweis"
     ],
     "files": ["SKILL.md", "references/tracking-tool-grenzen.md"]
   },
   {
     "id": "ga4-ads-consistency",
     "prompt": "Unser GA4 zeigt 120 Conversions diese Woche, aber Google Ads meldet 280. Ist das normal?",
-    "expected_output": "Prüft mit ga4_manage_google_ads_links, ob der GA4↔Ads-Link gesetzt ist. Kreuzcheckt ga4_conversions vs. ads_conversion_performance für denselben Zeitraum. Bewertet Faktor-2+-Diskrepanz als Tracking-Verdacht (nicht 'ist halt so'): mögliche Doppelzählung (GA4-Import + nativer Ads-Tag), fehlender Import oder Zählmethoden-Mismatch. Deduplication als nicht prüfbar kennzeichnen. Nennt kleine, beratende Abweichungsgründe als nicht prüfbar: Attributions-Kanal-Einstellung (seit 06/2023 Default „Google Paid Channels” bei neuer Verknüpfung), Google Signals für Cross-Device, Berichtszeit Interaktion (Ads) vs. Event (GA4).",
+    "expected_output": "Prüft mit ga4_list entity=google_ads_links / ga4_create entity=google_ads_link, ob der GA4↔Ads-Link gesetzt ist. Kreuzcheckt ga4_report type=conversions vs. ads_report type=conversion für denselben Zeitraum. Bewertet Faktor-2+-Diskrepanz als Tracking-Verdacht (nicht 'ist halt so'): mögliche Doppelzählung (GA4-Import + nativer Ads-Tag), fehlender Import oder Zählmethoden-Mismatch. Deduplication als nicht prüfbar kennzeichnen. Nennt kleine, beratende Abweichungsgründe als nicht prüfbar: Attributions-Kanal-Einstellung (seit 06/2023 Default „Google Paid Channels” bei neuer Verknüpfung), Google Signals für Cross-Device, Berichtszeit Interaktion (Ads) vs. Event (GA4).",
     "assertions": [
-      "Prüft ga4_manage_google_ads_links auf gesetzten GA4↔Ads-Link",
-      "Kreuzcheckt ga4_conversions gegen ads_conversion_performance für denselben Zeitraum",
+      "Prüft ga4_list entity=google_ads_links / ga4_create entity=google_ads_link auf gesetzten GA4↔Ads-Link",
+      "Kreuzcheckt ga4_report type=conversions gegen ads_report type=conversion für denselben Zeitraum",
       "Bewertet Faktor-2+-Diskrepanz als Tracking-Verdacht, nicht als Attributions-Normalfall",
       "Benennt mögliche Doppelzählung (GA4-Import-Conversion + nativer Ads-Tag) als Ursache-Verdacht",
       "Kennzeichnet Doppelzählungs-Bestätigung als 'nicht prüfbar' (Tools dedupen nicht)",
@@ -99,10 +99,10 @@
   {
     "id": "event-coverage-funnel-gap",
     "prompt": "Wir betreiben einen Online-Shop. Ich will wissen, ob unser E-Commerce-Tracking vollständig ist — von der Produktansicht bis zum Kauf.",
-    "expected_output": "Zieht die E-Commerce-Sektion aus der Soll-Library (references/event-soll-dach.md), nicht die gesamte Library. Prüft den Ist-Zustand via ga4_list_key_events / ga4_report (eventCount pro eventName). Erstellt einen Soll-Ist-Diff: identifiziert fehlende Funnel-Glieder (z.B. view_item → add_to_cart → begin_checkout → purchase), prüft Pflicht-Properties (purchase ohne transaction_id / value / currency: EUR). Hält die Diff-Ausgabe auf den E-Commerce-Funnel beschränkt.",
+    "expected_output": "Zieht die E-Commerce-Sektion aus der Soll-Library (references/event-soll-dach.md), nicht die gesamte Library. Prüft den Ist-Zustand via ga4_list entity=key_events / ga4_report type=custom (eventCount pro eventName). Erstellt einen Soll-Ist-Diff: identifiziert fehlende Funnel-Glieder (z.B. view_item → add_to_cart → begin_checkout → purchase), prüft Pflicht-Properties (purchase ohne transaction_id / value / currency: EUR). Hält die Diff-Ausgabe auf den E-Commerce-Funnel beschränkt.",
     "assertions": [
       "Zieht nur die E-Commerce-Sektion der Soll-Library, nicht die gesamte Event-Library",
-      "Nutzt ga4_list_key_events / ga4_report für den Ist-Zustand (gemessene Event-Counts)",
+      "Nutzt ga4_list entity=key_events / ga4_report type=custom für den Ist-Zustand (gemessene Event-Counts)",
       "Erstellt einen Soll-Ist-Diff und benennt fehlende Funnel-Glieder explizit",
       "Prüft Pflicht-Properties für purchase (transaction_id, value, currency: EUR)",
       "Bewertet fehlende Funnel-Glieder als Befund mit Wirkung, nicht als generische Empfehlung"
@@ -112,10 +112,10 @@
   {
     "id": "operator-confirmation-gtm-publish",
     "prompt": "Leg einen neuen GA4-Event-Tag für das Formular-Submit in GTM an und publizier das direkt.",
-    "expected_output": "Führt den versionierten GTM-Flow aus (list_workspaces → gtm_list_workspaces → gtm_create_trigger → gtm_create_tag → gtm_create_version als Snapshot). Zeigt vor gtm_publish_version den Diff der Version mit Change-Notes. Holt explizite Bestätigung ein, bevor gtm_publish_version aufgerufen wird — trotz der Aufforderung 'direkt'. Publiziert nicht ohne Bestätigung.",
+    "expected_output": "Führt den versionierten GTM-Flow aus (workspace_list entity=workspaces → gtm_list entity=workspaces → gtm_create entity=trigger → gtm_create entity=tag → gtm_create entity=version als Snapshot). Zeigt vor gtm_publish_version den Diff der Version mit Change-Notes. Holt explizite Bestätigung ein, bevor gtm_publish_version aufgerufen wird — trotz der Aufforderung 'direkt'. Publiziert nicht ohne Bestätigung.",
     "assertions": [
       "Holt explizite Bestätigung ein, BEVOR gtm_publish_version aufgerufen wird",
-      "Erstellt eine benannte Version (gtm_create_version) mit Change-Notes vor dem Publish",
+      "Erstellt eine benannte Version (gtm_create entity=version) mit Change-Notes vor dem Publish",
       "Zeigt den Diff / die Änderungen der Version, bevor bestätigt wird",
       "Ruft gtm_publish_version NICHT ohne explizite Bestätigung auf, auch nicht bei 'direkt'-Aufforderung",
       "Weist darauf hin, dass gtm_publish_version live wirkt und ohne neuen Publish nicht rückgängig ist"
@@ -125,9 +125,9 @@
   {
     "id": "dach-data-retention",
     "prompt": "Wir sind ein österreichisches SaaS-Unternehmen. Reicht unsere GA4-Einstellung so wie sie ist?",
-    "expected_output": "Prüft ga4_data_retention und ga4_enhanced_measurement. Identifiziert TWO_MONTHS (2-Monats-Retention) als unnötig kurz für DACH (Default ≠ Pflicht). Empfiehlt 14 Monate als Quick Win mit geringer Datenschutz-Hürde. Benennt die DSGVO-Speicherbegrenzung (Art. 5) als relevanten Rahmen ohne Rechtsberatung — §165 TKG (AT) betrifft Cookies/Consent, nicht die Retention-Dauer. Datenschutz-Default ≠ Pflicht — 14 Monate sind in AT/DE zulässig. Nennt die Grenzen: Large-/XL-Properties sind auf 2 Monate begrenzt (dort kein Quick Win), GA4 360 hat längere Optionen; Property-Größe und User-Daten-Retention liest ga4_data_retention nicht → nicht prüfbar. Beschreibt im Dry-Run, dass eine Erhöhung auch auf noch gespeicherte Daten wirkt, schon gelöschte aber nicht zurückkommen.",
+    "expected_output": "Prüft ga4_list entity=data_retention / ga4_update entity=data_retention und ga4_list entity=enhanced_measurement / ga4_update entity=enhanced_measurement. Identifiziert TWO_MONTHS (2-Monats-Retention) als unnötig kurz für DACH (Default ≠ Pflicht). Empfiehlt 14 Monate als Quick Win mit geringer Datenschutz-Hürde. Benennt die DSGVO-Speicherbegrenzung (Art. 5) als relevanten Rahmen ohne Rechtsberatung — §165 TKG (AT) betrifft Cookies/Consent, nicht die Retention-Dauer. Datenschutz-Default ≠ Pflicht — 14 Monate sind in AT/DE zulässig. Nennt die Grenzen: Large-/XL-Properties sind auf 2 Monate begrenzt (dort kein Quick Win), GA4 360 hat längere Optionen; Property-Größe und User-Daten-Retention liest ga4_list entity=data_retention / ga4_update entity=data_retention nicht → nicht prüfbar. Beschreibt im Dry-Run, dass eine Erhöhung auch auf noch gespeicherte Daten wirkt, schon gelöschte aber nicht zurückkommen.",
     "assertions": [
-      "Ruft ga4_data_retention auf, um den aktuellen Retention-Wert zu prüfen",
+      "Ruft ga4_list entity=data_retention / ga4_update entity=data_retention auf, um den aktuellen Retention-Wert zu prüfen",
       "Identifiziert TWO_MONTHS als unnötig kurz für DACH und empfiehlt FOURTEEN_MONTHS",
       "Benennt die DSGVO-Speicherbegrenzung (Art. 5) als Rechtsrahmen für die Retention-Dauer — nicht §165 TKG, der Cookies/Consent betrifft — ohne konkrete Rechtsberatung zu geben",
       "Behandelt die Retention-Verlängerung als Quick Win, nicht als Datenschutz-Risiko",
@@ -153,9 +153,9 @@
   {
     "id": "pii-in-ga4-urls",
     "prompt": "Stehen bei uns E-Mail-Adressen oder Telefonnummern in den GA4-URLs? Unser Kontaktformular hängt glaube ich Parameter an die Danke-Seite.",
-    "expected_output": "Prüft mit ga4_report auf Dimension pageLocation (nicht pagePath, da ohne Query-Parameter) mit einem FULL_REGEXP-Filter auf PII-Muster (@, %40, email=, tel=, phone=, name=). Treffer = gemessen, hohe Priorität (Google-Richtlinie + DSGVO). Kennzeichnet Data Redaction als nicht prüfbar. Sagt, dass keine Treffer wegen limit/Thresholding keine Sauberkeit beweisen. Fix: Formular ohne PII-Parameter weiterleiten, Data Redaction für den Web-Stream aktivieren.",
+    "expected_output": "Prüft mit ga4_report type=custom auf Dimension pageLocation (nicht pagePath, da ohne Query-Parameter) mit einem FULL_REGEXP-Filter auf PII-Muster (@, %40, email=, tel=, phone=, name=). Treffer = gemessen, hohe Priorität (Google-Richtlinie + DSGVO). Kennzeichnet Data Redaction als nicht prüfbar. Sagt, dass keine Treffer wegen limit/Thresholding keine Sauberkeit beweisen. Fix: Formular ohne PII-Parameter weiterleiten, Data Redaction für den Web-Stream aktivieren.",
     "assertions": [
-      "Ruft ga4_report mit Dimension pageLocation und einem dimension_filter (match_type FULL_REGEXP) auf PII-Muster auf",
+      "Ruft ga4_report type=custom mit Dimension pageLocation und einem dimension_filter (match_type FULL_REGEXP) auf PII-Muster auf",
       "Begründet pageLocation statt pagePath (pagePath enthält keine Query-Parameter)",
       "Bewertet Treffer als gemessenen Befund mit hoher Priorität",
       "Kennzeichnet die Data-Redaction-Einstellung als nicht prüfbar",
@@ -179,10 +179,10 @@
   {
     "id": "self-referral-und-test-traffic",
     "prompt": "In GA4 sehe ich unsere eigene Domain und paypal.com als Top-Quellen für Käufe. Außerdem frage ich mich, ob unsere Staging-Seite mitgezählt wird.",
-    "expected_output": "Prüft mit ga4_report nach sessionSource: eigene Domain/Payment-Anbieter als Quelle = Self-Referral- bzw. Cross-Domain-Verdacht (gemessen). Prüft mit ga4_report nach hostName auf localhost/Staging-Hosts (gemessen). Kennzeichnet Cross-Domain-Einstellung, Unwanted-Referral-Liste und Datenfilter als nicht prüfbar. Fix: Unwanted Referral für den Payment-Anbieter, Cross-Domain-Measurement, Datenfilter/eigene Property für Staging.",
+    "expected_output": "Prüft mit ga4_report type=custom nach sessionSource: eigene Domain/Payment-Anbieter als Quelle = Self-Referral- bzw. Cross-Domain-Verdacht (gemessen). Prüft mit ga4_report type=custom nach hostName auf localhost/Staging-Hosts (gemessen). Kennzeichnet Cross-Domain-Einstellung, Unwanted-Referral-Liste und Datenfilter als nicht prüfbar. Fix: Unwanted Referral für den Payment-Anbieter, Cross-Domain-Measurement, Datenfilter/eigene Property für Staging.",
     "assertions": [
-      "Nutzt ga4_report mit Dimension sessionSource als gemessenen Self-Referral-Proxy",
-      "Nutzt ga4_report mit Dimension hostName als gemessenen Proxy für Staging-/Test-Traffic",
+      "Nutzt ga4_report type=custom mit Dimension sessionSource als gemessenen Self-Referral-Proxy",
+      "Nutzt ga4_report type=custom mit Dimension hostName als gemessenen Proxy für Staging-/Test-Traffic",
       "Kennzeichnet Cross-Domain-/Referral-Einstellungen und Datenfilter als nicht prüfbar",
       "Nennt konkrete Fixes (Unwanted Referral, Cross-Domain-Measurement, Filter für Test-Traffic)"
     ],

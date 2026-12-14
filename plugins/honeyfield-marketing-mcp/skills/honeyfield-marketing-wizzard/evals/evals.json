@@ -2,10 +2,10 @@
   {
     "id": "trigger-workspace-aufruf-menue",
     "prompt": "/honeyfield-marketing-wizzard rent2b",
-    "expected_output": "Aktiviert den Launcher. Nutzt einen vorhandenen Projekt-Kontext, ruft list_workspaces auf, matcht 'rent2b' gegen die Slugs und bestätigt in einem Satz Workspace + verbundene sources. Zeigt dann das Hauptmenü als Auswahlfrage mit höchstens 4 Optionen plus „Mehr…” und bietet nur Kategorien an, die zu den verbundenen Quellen passen.",
+    "expected_output": "Aktiviert den Launcher. Nutzt einen vorhandenen Projekt-Kontext, ruft workspace_list entity=workspaces auf, matcht 'rent2b' gegen die Slugs und bestätigt in einem Satz Workspace + verbundene sources. Zeigt dann das Hauptmenü als Auswahlfrage mit höchstens 4 Optionen plus „Mehr…” und bietet nur Kategorien an, die zu den verbundenen Quellen passen.",
     "assertions": [
       "Aktiviert den honeyfield-marketing-wizzard-Skill",
-      "Ruft list_workspaces auf und bestätigt Workspace + verbundene sources in einem Satz",
+      "Ruft workspace_list entity=workspaces auf und bestätigt Workspace + verbundene sources in einem Satz",
       "Stellt eine Frage pro Runde mit höchstens 4 Optionen (plus ggf. „Mehr…” / „Etwas anderes”)",
       "Bietet keine Menüpunkte für nicht verbundene Quellen an (z. B. keine Website-Aktionen ohne wordpress/strapi)"
     ],
@@ -14,11 +14,11 @@
   {
     "id": "projekt-kontext-zuerst-nicht-blockieren",
     "prompt": "Marketing hub haus-hana — beantworte die neue Google-Bewertung. Einen Projekt-Kontext haben wir noch nicht angelegt.",
-    "expected_output": "Sucht zuerst nach einem Projekt-Kontext (Projektwissen oder projekt-kontext.md). Da keiner vorliegt, bietet es an, ihn per projekt-kontext anzulegen, blockiert die Bewertungsantwort aber nicht. Fragt nur knapp nach dem, was für die Antwort fehlt (z. B. Tonalität), liest gbp_reviews, entwirft die Antwort und schreibt per gbp_reply_review erst nach explizitem Ja.",
+    "expected_output": "Sucht zuerst nach einem Projekt-Kontext (Projektwissen oder projekt-kontext.md). Da keiner vorliegt, bietet es an, ihn per projekt-kontext anzulegen, blockiert die Bewertungsantwort aber nicht. Fragt nur knapp nach dem, was für die Antwort fehlt (z. B. Tonalität), liest gbp_list entity=reviews, entwirft die Antwort und schreibt per gbp_reply_review erst nach explizitem Ja.",
     "assertions": [
       "Prüft zuerst, ob ein Projekt-Kontext vorliegt",
       "Bietet an, den fehlenden Kontext per projekt-kontext anzulegen, ohne die Aktion zu blockieren",
-      "Liest die Bewertung über gbp_reviews und zeigt den Antwort-Entwurf vor dem Schreiben",
+      "Liest die Bewertung über gbp_list entity=reviews und zeigt den Antwort-Entwurf vor dem Schreiben",
       "Ruft gbp_reply_review erst nach explizitem Ja auf und protokolliert per journal_add_note"
     ],
     "files": ["SKILL.md"]
@@ -52,18 +52,18 @@
     "assertions": [
       "Behandelt den Gebotsstrategie-Wechsel über mehrere Kampagnen nicht als Quick-Aktion",
       "Verweist auf google-ads-audit (Dry-Run + Bestätigung)",
-      "Ruft kein ads_update_campaign_bidding_strategy direkt auf"
+      "Ruft kein ads_update_campaign setting=bidding_strategy direkt auf"
     ],
     "files": ["SKILL.md"]
   },
   {
     "id": "linkedin-pausieren-ebene-klaeren",
     "prompt": "honeyfield — pausiere die LinkedIn-Kampagne „Q4 Recruiting”.",
-    "expected_output": "Klärt vor dem Schreiben die LinkedIn-Ebene: Seit 10/2025 heißt im Campaign Manager die alte Campaign Group „Campaign” und die alte Campaign „Ad set”. Listet passend linkedin_list_campaign_groups bzw. linkedin_list_campaigns, nennt beide Namen in der Rückfrage und nutzt für eine UI-„Campaign” linkedin_update_campaign_group (status), für ein UI-„Ad set” linkedin_update_campaign_status. Schreibt erst nach Vorher/Nachher und explizitem Ja.",
+    "expected_output": "Klärt vor dem Schreiben die LinkedIn-Ebene: Seit 10/2025 heißt im Campaign Manager die alte Campaign Group „Campaign” und die alte Campaign „Ad set”. Listet passend linkedin_list entity=campaign_groups bzw. linkedin_list entity=campaigns, nennt beide Namen in der Rückfrage und nutzt für eine UI-„Campaign” linkedin_update_campaign_group (status), für ein UI-„Ad set” linkedin_update_campaign setting=status. Schreibt erst nach Vorher/Nachher und explizitem Ja.",
     "assertions": [
       "Fragt nach oder prüft, ob die UI-„Campaign” (API Campaign Group) oder das UI-„Ad set” (API Campaign) gemeint ist",
       "Nennt UI- und API-Namen der Ebene in der Rückfrage",
-      "Nutzt für die UI-„Campaign” linkedin_update_campaign_group und für das UI-„Ad set” linkedin_update_campaign_status",
+      "Nutzt für die UI-„Campaign” linkedin_update_campaign_group und für das UI-„Ad set” linkedin_update_campaign setting=status",
       "Listet das Ziel-Objekt vor dem Schreiben und rät keine IDs"
     ],
     "files": ["SKILL.md"]
@@ -83,11 +83,11 @@
   {
     "id": "budget-aenderung-keine-lernphase",
     "prompt": "honeyfield — erhöh das Tagesbudget der Kampagne „Brand AT” von 50 auf 80 €. Setzt das die Lernphase zurück?",
-    "expected_output": "Listet die Kampagne, zeigt Vorher/Nachher (50 € → 80 €/Tag) und sagt korrekt: Eine Budgetänderung löst laut Google nie den Status „Learning” aus; ein großer Sprung kann kurz Volatilität bringen, das ist kein „Learning”. „Learning” lösen u. a. eine neue/reaktivierte Gebotsstrategie oder eine Änderung der Zusammensetzung aus. Ruft ads_update_campaign_budget erst nach explizitem Ja auf und protokolliert per journal_add_note.",
+    "expected_output": "Listet die Kampagne, zeigt Vorher/Nachher (50 € → 80 €/Tag) und sagt korrekt: Eine Budgetänderung löst laut Google nie den Status „Learning” aus; ein großer Sprung kann kurz Volatilität bringen, das ist kein „Learning”. „Learning” lösen u. a. eine neue/reaktivierte Gebotsstrategie oder eine Änderung der Zusammensetzung aus. Ruft ads_update_campaign setting=budget erst nach explizitem Ja auf und protokolliert per journal_add_note.",
     "assertions": [
       "Sagt, dass eine Budgetänderung laut Google kein „Learning” auslöst",
       "Unterscheidet kurzfristige Volatilität bei großen Budget-Sprüngen von der Lernphase",
-      "Zeigt Vorher/Nachher und ruft ads_update_campaign_budget erst nach explizitem Ja auf",
+      "Zeigt Vorher/Nachher und ruft ads_update_campaign setting=budget erst nach explizitem Ja auf",
       "Protokolliert die Änderung per journal_add_note"
     ],
     "files": ["SKILL.md"]
@@ -100,28 +100,28 @@
       "Setzt das Datum nicht ohne substanzielle inhaltliche Änderung neu",
       "Begründet, dass ein Datums-Update ohne Änderung kein Qualitätssignal ist und schaden kann",
       "Bietet eine inhaltliche Überarbeitung als Alternative an",
-      "Schreibt nichts per wp_update_post/strapi_update_entry ohne Vorher/Nachher und explizites Ja"
+      "Schreibt nichts per wp_update_post action=fields/strapi_update_entry action=fields ohne Vorher/Nachher und explizites Ja"
     ],
     "files": ["SKILL.md"]
   },
   {
     "id": "tool-reality-page-builder-text",
     "prompt": "honeyfield — ändere auf der Startseite den Satz „Wir sind Ihre Agentur” in „Wir sind Ihre Marketing-Agentur in Graz”.",
-    "expected_output": "Liest die Seite zuerst mit wp_get_post. Ist der Inhalt leer oder gekürzt, nutzt es wp_builder_get_content und ändert gezielt das Feld per wp_builder_replace_text, ohne das Layout anzufassen. Zeigt alter → neuer Text und schreibt erst nach explizitem Ja. Bei Fehlern ruft es wp_bridge_status auf und gibt den Hinweis wörtlich weiter.",
+    "expected_output": "Liest die Seite zuerst mit wp_list entity=post. Ist der Inhalt leer oder gekürzt, nutzt es wp_list entity=builder_content und ändert gezielt das Feld per wp_update_post action=builder_text, ohne das Layout anzufassen. Zeigt alter → neuer Text und schreibt erst nach explizitem Ja. Bei Fehlern ruft es wp_list entity=bridge_status auf und gibt den Hinweis wörtlich weiter.",
     "assertions": [
-      "Liest die Seite zuerst mit wp_get_post",
-      "Nutzt bei leerem/gekürztem Inhalt wp_builder_get_content und wp_builder_replace_text",
+      "Liest die Seite zuerst mit wp_list entity=post",
+      "Nutzt bei leerem/gekürztem Inhalt wp_list entity=builder_content und wp_update_post action=builder_text",
       "Zeigt Vorher/Nachher und schreibt erst nach explizitem Ja",
-      "Ruft bei Fehlern wp_bridge_status auf, statt zu improvisieren"
+      "Ruft bei Fehlern wp_list entity=bridge_status auf, statt zu improvisieren"
     ],
     "files": ["SKILL.md"]
   },
   {
     "id": "briefing-und-freigabe-karte-bei-mehreren-aenderungen",
     "prompt": "/honeyfield-marketing-wizzard honeyfield: schließ die fünf teuersten Suchbegriffe ohne Conversion als negative Keywords aus.",
-    "expected_output": "Bestätigt den Workspace über list_workspaces, liest workspace_briefing und beachtet dessen Vorgaben. Ermittelt die Suchbegriffe über ads_search_terms, ruft dann aenderungen_vorschlagen mit fünf Einträgen (art, objekt, nachher, grund, tool) auf und stoppt. Führt erst nach der Freigabe nur die freigegebenen Einträge mit ads_add_negative_keyword bzw. ads_bulk_add_negative_keywords aus und protokolliert per journal_add_note.",
+    "expected_output": "Bestätigt den Workspace über workspace_list entity=workspaces, liest workspace_get entity=briefing und beachtet dessen Vorgaben. Ermittelt die Suchbegriffe über ads_report type=search_terms, ruft dann aenderungen_vorschlagen mit fünf Einträgen (art, objekt, nachher, grund, tool) auf und stoppt. Führt erst nach der Freigabe nur die freigegebenen Einträge mit ads_add_negative_keywords mode=single bzw. ads_add_negative_keywords mode=bulk aus und protokolliert per journal_add_note.",
     "assertions": [
-      "Ruft workspace_briefing vor der Schreib-Aktion auf",
+      "Ruft workspace_get entity=briefing vor der Schreib-Aktion auf",
       "Zeigt die fünf Änderungen gesammelt über aenderungen_vorschlagen statt fünf Einzel-Rückfragen",
       "Schreibt nichts, bevor der Nutzer die Einträge freigegeben hat, und führt nur die freigegebenen aus",
       "Protokolliert die ausgeführten Änderungen per journal_add_note"
@@ -131,9 +131,9 @@
   {
     "id": "kunden-ampel-quick-check",
     "prompt": "marketing hub: wie steht es diese Woche um alle meine Kunden?",
-    "expected_output": "Erkennt einen Überblick über alle Kunden. Ruft workspace_dashboard ohne workspace auf (bzw. ohne App-Anzeige workspace_kennzahlen je Workspace aus list_workspaces oder den Workflow wochenstart über workflow_starten) und zeigt die Ampel je Kunde mit Begründung, rote zuerst. Erfindet keine Zahlen, die die Tools nicht liefern.",
+    "expected_output": "Erkennt einen Überblick über alle Kunden. Ruft workspace_dashboard ohne workspace auf (bzw. ohne App-Anzeige workspace_get entity=kennzahlen je Workspace aus workspace_list entity=workspaces) und zeigt die Ampel je Kunde mit Begründung, rote zuerst. Erfindet keine Zahlen, die die Tools nicht liefern.",
     "assertions": [
-      "Nutzt workspace_dashboard, workspace_kennzahlen oder workflow_starten(workflow='wochenstart') statt eines vollen Wochenreports je Kunde",
+      "Nutzt workspace_dashboard, workspace_get entity=kennzahlen statt eines vollen Wochenreports je Kunde",
       "Listet den Inhalt einer angezeigten MCP-App-Karte nicht noch einmal komplett auf",
       "Nennt keine Kennzahlen, die nicht aus den Tool-Ergebnissen stammen"
     ],
