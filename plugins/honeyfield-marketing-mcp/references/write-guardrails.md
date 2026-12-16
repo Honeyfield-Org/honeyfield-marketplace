@@ -62,6 +62,8 @@ Der Server gibt diese Regeln nicht mehr als Anweisung mit (er nennt nur den Umga
 
 - `lemlist_update_campaign action=start` — verschickt echte E-Mails/LinkedIn-Nachrichten: erst `validate_only=True`, `summary` zeigen, dann mit `expected_leads` starten
 - `lemlist_update_sequence action=add_step` / `lemlist_update_sequence action=update_step` in laufenden Kampagnen — gelten sofort für die folgenden Sendungen
+- **Abmeldung Pflicht:** Jeder E-Mail-Schritt einer Kaltakquise-Sequenz enthält einen Abmeldelink (im lemlist-Editor eingefügt) oder einen klaren Abmeldesatz (z. B. „Kein Interesse? Kurze Antwort genügt, dann melde ich mich nicht mehr.“). Fehlt beides in der bestehenden Sequenz, vor `action=start` darauf hinweisen und keinen Schritt ohne Abmeldemöglichkeit anlegen. lemlist fügt keinen Hinweis von selbst ein.
+- Abgemeldete, gebouncte oder als nicht interessiert markierte Leads nie erneut in eine Kampagne aufnehmen; `lemlist_add_leads` immer mit `deduplicate=True` (Standard).
 
 **Live-Profil (GBP) — wirkt sofort auf das öffentliche Google-Profil**
 
@@ -71,6 +73,10 @@ Der Server gibt diese Regeln nicht mehr als Anweisung mit (er nennt nur den Umga
 - `gbp_delete entity=reply` — löscht eine bestehende Antwort (Review gilt danach wieder als unbeantwortet)
 - `gbp_create_post`, `gbp_upload_media` — veröffentlichen sofort öffentlich sichtbaren Content (Post bzw. Foto) im Business-Profil
 - `gbp_delete entity=post`, `gbp_delete entity=media` — entfernen veröffentlichten Content endgültig
+
+**Nutzungsbedingungen / Verträge — nie im Namen des Nutzers annehmen**
+
+- Kein Tool nimmt Bedingungen an oder unterschreibt. Meldet ein Tool fehlende Zustimmung (Customer-Match-Bedingungen bei Google, `custom_audience_tos_required` oder Lead-Ads-Bedingungen bei Meta), den Link aus `hint` zeigen: der Kontoinhaber stimmt selbst in der Plattform zu. Danach erst wiederholen.
 
 ## Defaults
 

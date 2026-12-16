@@ -1,9 +1,20 @@
 {
   "name": "honeyfield-marketing-mcp",
-  "description": "Honeyfield Marketing-Ops MCP + Skills — Google Ads, Microsoft Ads, Meta/LinkedIn Ads, GA4, Search Console, Google Business Profile, GTM, Clarity, DataForSEO, WordPress & Strapi über mcp.ads.honeyfield.at; mit interaktivem Launcher-Hub (/honeyfield-marketing-wizzard <workspace>), DACH-kalibriertem Projekt-Kontext-Fundament, 5 Audit-Skills (Google Ads, Social Ads/Meta/LinkedIn, SEO, GEO/KI-Sichtbarkeit, Tracking), Ad-Creative-Generator, Content-Strategie (datenbasierte Themen-Ideen + Content-Briefs, read-only), Marketing-Plan-Hub (Gesamt-Plan + Kampagnen-Konzept, read-only) und Cross-Kanal-Wochenreport",
-  "version": "3.0.0",
+  "description": "Marketing-Ops im Chat für Agenturen: Google/Microsoft/Meta/LinkedIn/OpenAI Ads, GA4, Search Console, Business Profile, GTM, DataForSEO, WordPress, Strapi und lemlist über mcp.ads.honeyfield.at, mit DACH-Skills für Audits, Anzeigen, Content und Reports. Schreib-Tools können Kampagnen und Budgets ändern, Inhalte veröffentlichen, Objekte löschen und lemlist-Nachrichten versenden; die Skills holen vorher eine Bestätigung ein (Details im README).",
+  "version": "3.1.0",
   "author": {
     "name": "Honeyfield GmbH",
-    "email": "vernes@honeyfield.at"
-  }
+    "email": "hello@honeyfield.at",
+    "url": "https://marketing-mcp.honeyfield.at"
+  },
+  "homepage": "https://marketing-mcp.honeyfield.at",
+  "repository": "https://github.com/Honeyfield-Org/honeyfield-marketplace",
+  "keywords": [
+    "marketing",
+    "google-ads",
+    "meta-ads",
+    "seo",
+    "analytics",
+    "dach"
+  ]
 }
