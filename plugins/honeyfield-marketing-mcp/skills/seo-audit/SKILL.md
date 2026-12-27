@@ -2,7 +2,7 @@
 name: seo-audit
 description: "Datengetriebener SEO-Audit für eine Kunden-Website, kalibriert auf den DACH-Markt (DE/AT/CH). Nutze diesen Skill, wenn der Nutzer einen „SEO-Audit”, eine „SEO-Analyse”, einen „SEO-Check” oder eine Diagnose von Ranking- bzw. Sichtbarkeitsproblemen will. Auch bei: „warum ranke ich nicht”, „warum werden wir nicht gefunden”, „Traffic ist eingebrochen”, „Sichtbarkeit gesunken”, „seit dem Relaunch weg”, „nach dem Google-Update abgestürzt”, „technisches SEO prüfen”, „Core Web Vitals / Ladezeit”, „Indexierungsprobleme”, „wo rankt die Konkurrenz, wir nicht”, „stimmt was mit der Seite nicht”, oder vage „unser SEO ist schlecht”. Zieht echte Daten aus Search Console, DataForSEO, GA4 und Microsoft Clarity über den Marketing-Ops-MCP und kann gefundene Probleme auf Wunsch direkt beheben. Fürs wöchentliche Reporting nutze `wochenreport`; für bezahlte Suche (Wasted Spend, Konto-Audit) `google-ads-audit`; für KI-Sichtbarkeit (ChatGPT/Perplexity/AI Overviews) `geo-audit`."
 metadata:
-  version: 0.8.0
+  version: 0.8.1
 ---
 
 # SEO-Audit
@@ -58,7 +58,7 @@ Achten auf: nicht indexierte Schlüsselseiten, falsche/fehlende Canonicals, Mobi
 **Gecrawlt, aber nicht indexiert** (`coverage_state` „Crawled - currently not indexed” auf mehreren Schlüsselseiten). In dieser Reihenfolge prüfen:
 1. **Technik ausschließen (pro Seite geprüft):** `page_fetch_state` erfolgreich, kein `noindex`, `google_canonical` gleich `user_canonical`, Status 200 (`dfs_onpage type=instant`). Erst wenn das sauber ist, weiter mit Schritt 2.
 2. **Startseite betroffen?** Bleibt die Startseite draußen, ist das ein deutlich stärkeres Signal als einzelne fehlende Unterseiten. Dann als Befund für die ganze Site führen, Wirkung Hoch.
-3. **Qualität der ganzen Site bewerten (beratend):** „Gecrawlt, nicht indexiert” ist nur manchmal ein Qualitätssignal. Bei echten Qualitätszweifeln crawlt und indexiert Google site-weit deutlich weniger. Inhalt und Seitenerlebnis zählen für die ganze Site. Prüfe vor allem Seiten, die nur lose zum Geschäft des Kunden passen: zuerst verbessern; erst wenn das nicht geht, `noindex` setzen oder entfernen. Wenig Traffic allein ist kein Grund zum Entfernen. Verbessern über den `content`-Skill (Modus D = Content-Refresh), falls installiert. `noindex` oder Entfernen entscheidet dieser Audit selbst: als Operator mit Bestätigung oder als Befund für den Kunden.
+3. **Qualität der ganzen Site bewerten (beratend):** „Gecrawlt, nicht indexiert” ist nur manchmal ein Qualitätssignal. Bei echten Qualitätszweifeln crawlt und indexiert Google site-weit deutlich weniger. Inhalt und Seitenerlebnis zählen für die ganze Site. Prüfe vor allem Seiten, die nur lose zum Geschäft des Kunden passen: zuerst verbessern; erst wenn das nicht geht, `noindex` setzen oder entfernen. Wenig Traffic allein ist kein Grund zum Entfernen. Verbessern über den `web-content`-Skill (Modus D = Content-Refresh), falls installiert. `noindex` oder Entfernen entscheidet dieser Audit selbst: als Operator mit Bestätigung oder als Befund für den Kunden.
 4. **Crawl-Nachfrage (beratend, Daten vom User):** Die Crawling-Statistik liefert weder die Search-Console-API noch dieser MCP. Bitte den User um einen Screenshot aus der GSC-Oberfläche (Einstellungen → Crawling-Statistik, auch in einer URL-Präfix-Property vorhanden; Aufschlüsselung nach Zweck: „Discovery” und „Refresh”). Eine fallende Crawl-Nachfrage passt zu einem Qualitätssignal, kann aber auch andere Ursachen haben. Eine Domain-Property zeigt im Bericht nur die 20 häufigsten Subdomains.
 5. **Links für neue oder kaum indexierte Sites** → Phase 6.
 
@@ -207,7 +207,7 @@ Biete am Ende an, die sicher behebbaren Punkte direkt zu erledigen. **Immer vorh
 > **Parameter-Namen exakt treffen** (häufige Verwechsler): `dfs_domain type=keyword_rankings` → `domain` · `dfs_serp type=google_organic` → `keyword` · `dfs_onpage type=instant` → `url` · `dfs_backlinks type=summary`/`dfs_backlinks type=competitors` → `domain` · `dfs_backlinks type=list` → `target`.
 
 ## Verwandte Skills
-`projekt-kontext` (Foundation, zuerst lesen) · `google-ads-audit` (bezahlte Suche / Ads) · `geo-audit` (KI-Sichtbarkeit + Schema-Tiefe — Schwester-Skill) · `wochenreport` · `tracking-check` (Tracking-Setup und -Fixes) · `content` (Plugin content-studio, Modus D: Seiten verbessern per Content-Refresh, falls installiert; `noindex`/Entfernen entscheidet `seo-audit` selbst)
+`projekt-kontext` (Foundation, zuerst lesen) · `google-ads-audit` (bezahlte Suche / Ads) · `geo-audit` (KI-Sichtbarkeit + Schema-Tiefe — Schwester-Skill) · `wochenreport` · `tracking-check` (Tracking-Setup und -Fixes) · `web-content` (Plugin content-studio, Modus D: Seiten verbessern per Content-Refresh, falls installiert; `noindex`/Entfernen entscheidet `seo-audit` selbst)
 
 ## Referenzen
 - `references/dach-seo.md` — hreflang-Matrix, Citation-Listen je Land, Pixel-Snippet-Details, AEO-DACH, AT/CH-Linter, Impressum/Datenschutz-Checkliste.
