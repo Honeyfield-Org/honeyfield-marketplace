@@ -33,8 +33,9 @@ verbundenen Konten. Diese Änderungen wirken sofort und teils öffentlich. Im Ei
 **Senden (Nachrichten an Dritte)**
 - `lemlist_update_campaign` mit `action=start` startet eine lemlist-Kampagne. lemlist
   verschickt dann echte E-Mails und LinkedIn-Nachrichten an die Leads der Kampagne.
-- `lemlist_add_leads` fügt Empfänger zu einer Kampagne hinzu. Läuft die Kampagne
-  schon, beginnt lemlist sofort mit dem Versand an diese Personen.
+- `lemlist_add_leads` fügt Empfänger zu einer Kampagne hinzu. Laufende Kampagnen lehnt
+  das Tool ab, außer mit `allow_running_campaign=True`; dann beginnt lemlist sofort mit
+  dem Versand an diese Personen.
 - `lemlist_update_sequence` ändert oder ergänzt E-Mail- und LinkedIn-Schritte. In
   laufenden Kampagnen gilt das für alle folgenden Sendungen.
 - `gbp_reply_review` veröffentlicht eine Antwort auf eine Google-Bewertung.
@@ -108,7 +109,7 @@ Einige Tools geben Daten benannter Personen zurück:
 
 | Tool | Welche Daten | Herkunft |
 |---|---|---|
-| `lemlist_search_people` | Name, Position, Firma, Ort, LinkedIn-Profil-URL (keine E-Mail-Adressen) | B2B-Personendatenbank von lemlist (lemlist SAS, Frankreich), abgefragt über das eigene lemlist-Konto des Nutzers |
+| `lemlist_search_people` | Name, Position, Firma, Ort, LinkedIn-Profil-URL (keine E-Mail-Adressen) | People Database von lemlist (lempire SAS, Frankreich), laut lempire vom Anbieter Coresignal aus öffentlich zugänglichen beruflichen Quellen zusammengestellt; abgefragt über das eigene lemlist-Konto des Nutzers |
 | `lemlist_list` (`leads`, `replies`, `conversation`) | Name, E-Mail, LinkedIn-URL, Telefon, Firma und Nachrichtenverlauf der Leads | Leads, die der Nutzer selbst in seine lemlist-Kampagnen aufgenommen hat |
 | `meta_list` (`entity=leads`), `linkedin_list` (Lead-Formulare) | Angaben, die Personen selbst in Lead-Formulare des Nutzers eingetragen haben | Lead-Formulare im eigenen Werbekonto des Nutzers |
 | `gbp_list` (`entity=reviews`), `dfs_reviews` | Anzeigename und Text öffentlicher Bewertungen | Google-Unternehmensprofil bzw. öffentliche Bewertungsportale |
@@ -129,8 +130,8 @@ der Regel auf berechtigtes Interesse nach Art. 6 Abs. 1 lit. f DSGVO; für
 Werbe-E-Mails gelten zusätzlich die nationalen Regeln (in Österreich § 174 TKG 2021,
 in Deutschland § 7 UWG), die je nach Fall eine vorherige Einwilligung verlangen.
 Lead-Formulare beruhen auf der Anfrage bzw. Einwilligung der eintragenden Person
-(Art. 6 Abs. 1 lit. a bzw. b DSGVO). Für die lemlist-Datenbank selbst ist lemlist
-verantwortlich (Datenschutzhinweise: https://www.lemlist.com/legal/privacy-policy).
+(Art. 6 Abs. 1 lit. a bzw. b DSGVO). Für die lemlist-Datenbank selbst ist die lempire SAS
+verantwortlich, sie stützt sich auf Art. 6 Abs. 1 lit. f DSGVO (Datenschutzhinweise: https://www.lemlist.com/legal/privacy-policy).
 
 **Widerspruch und Löschung für gelistete Personen.** Wer nicht mehr gefunden oder
 angeschrieben werden möchte, hat diese Wege:
@@ -138,8 +139,10 @@ angeschrieben werden möchte, hat diese Wege:
   das ganze lemlist-Konto des Absenders, weitere Sendungen unterbleiben.
 - Antwort an den Absender mit der Bitte um Löschung oder Widerspruch (Art. 17 und
   Art. 21 DSGVO); der Absender ist der Verantwortliche.
-- Entfernung aus der lemlist-Datenbank: direkt bei lemlist über die dort genannten
-  Kontaktwege (https://www.lemlist.com/legal/privacy-policy).
+- Entfernung aus der lemlist-Datenbank: über die Abmeldeseite von lemlist
+  (https://app.lemlist.com/api/unsubscriptions/v1/self-service, LinkedIn-URL eintragen)
+  oder per E-Mail an privacy@lempire.co. Auf derselben Seite lässt sich die eigene
+  E-Mail-Adresse oder Telefonnummer für Nachrichten aller lemlist-Kunden sperren.
 - Anfrage an Honeyfield: hello@honeyfield.at. Wir leiten sie an den betroffenen
   Kunden weiter und bestätigen, dass Honeyfield selbst keine Kopie der Daten hält.
 
