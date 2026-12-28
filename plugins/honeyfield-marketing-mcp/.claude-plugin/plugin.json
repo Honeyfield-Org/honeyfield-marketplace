@@ -1,7 +1,7 @@
 {
   "name": "honeyfield-marketing-mcp",
   "description": "Marketing-Ops im Chat für Agenturen: Google/Microsoft/Meta/LinkedIn/OpenAI Ads, GA4, Search Console, Business Profile, GTM, DataForSEO, WordPress, Strapi und lemlist über mcp.ads.honeyfield.at, mit DACH-Skills für Audits, Anzeigen, Content und Reports. Schreib-Tools können Kampagnen und Budgets ändern, Inhalte veröffentlichen, Objekte löschen und lemlist-Nachrichten versenden; die Skills holen vorher eine Bestätigung ein (Details im README).",
-  "version": "3.1.1",
+  "version": "3.1.2",
   "author": {
     "name": "Honeyfield GmbH",
     "email": "hello@honeyfield.at",
